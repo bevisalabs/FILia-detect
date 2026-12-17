@@ -1,5 +1,15 @@
 # Changelog
 
+## filia-media 2026.12.3
+
+- New category `bitstream` (FM-090…092), needs FILia 0.1.5 with the bitstream checks: FILia now
+  decodes the coded data of sequential JPEGs and inflates PNG image data. FM-090 (medium): JPEG
+  tables, PNG headers or H.264/HEVC parameter sets no encoder writes. FM-091 (low): image data
+  that does not decode. FM-092 (medium): data hidden after the last JPEG block or inside the PNG
+  image data, as in acropalypse-cropped screenshots.
+- Vocabulary: signals `jpeg:bad-table`, `jpeg:bad-scan`, `jpeg:scan-extra`, `png:bad-header`,
+  `png:bad-filter`, `png:idat-damaged`, `png:idat-extra`, `video:bad-parameter-set`.
+
 ## filia-media 2026.12.2
 
 - Needs FILia 0.1.5, which identifies types with a fallback to the `file-format` signatures,
