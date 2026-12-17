@@ -1,0 +1,78 @@
+# Test cases for rulesets/media/containers.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-060"
+fires = true
+signals = ["container:zip"]
+type = "zip"
+note = "every archive gets its own finding"
+
+[[case]]
+rule = "FM-060"
+fires = true
+signals = ["container:gzip"]
+type = "gzip"
+
+[[case]]
+rule = "FM-060"
+fires = true
+signals = ["container:rar"]
+type = "rar"
+
+[[case]]
+rule = "FM-060"
+fires = false
+signals = ["trailing:archive"]
+note = "an archive appended to a photo is FM-012, not this"
+
+[[case]]
+rule = "FM-061"
+fires = true
+signals = ["container:zip", "unpack:encrypted"]
+note = "password-protected ZIP"
+
+[[case]]
+rule = "FM-062"
+fires = true
+signals = ["container:zip", "unpack:bomb"]
+note = "42.zip-style bomb"
+
+[[case]]
+rule = "FM-063"
+fires = true
+signals = ["container:tar", "unpack:path"]
+note = "tar with ../../etc/cron.d/x"
+
+[[case]]
+rule = "FM-064"
+fires = true
+signals = ["container:zip", "unpack:damaged"]
+
+[[case]]
+rule = "FM-065"
+fires = true
+signals = ["container:zip", "unpack:depth"]
+
+[[case]]
+rule = "FM-066"
+fires = true
+signals = ["container:rar", "unpack:unsupported"]
+
+[[case]]
+rule = "FM-066"
+fires = true
+type = "pdf"
+signals = ["pdf:uninspected", "pdf:javascript"]
+
+[[case]]
+rule = "FM-066"
+fires = true
+type = "zip"
+signals = ["container:zip", "unpack:closed"]
+note = "opening archives is off: the files inside were not checked"
+
+[[case]]
+rule = "FM-066"
+fires = false
+signals = ["container:zip", "unpack:opened"]

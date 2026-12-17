@@ -1,0 +1,23 @@
+# filia-media / YARA rule sets
+#
+# FILia ships no YARA rules of other projects. Users install rule sets with
+# `filia models bundle` / `filia models install` (role "yara-rules"), accepting each set's
+# licence; FILia runs them with the yara-x engine on every inspected file and every file inside
+# it, and raises one signal per matching YARA rule.
+# Signals: yara:match.
+#
+# Rule ids in this file: FM-080 … FM-089. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/yara.toml.
+
+[category]
+id = "yara"
+title = "YARA rule sets"
+ids = "FM-080..FM-089"
+
+[[rule]]
+id = "FM-080"
+severity = "medium"
+title = "A YARA rule you installed matched"
+description = "A rule of a YARA rule set installed with `filia models` matched this file; the detail names the rule and the set. Look up the rule in its set for what it detects: severities differ between sets, so FILia reports every match as medium."
+references = ["https://virustotal.github.io/yara-x/"]
+signals = ["yara:match"]

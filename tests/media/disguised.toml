@@ -60,3 +60,9 @@ rule = "FM-001"
 fires = false
 signals = ["mismatch"]
 note = "another photo format is not a disguised DjVu"
+
+[[case]]
+rule = "FM-003"
+fires = true
+signals = ["disguised:document"]
+note = "a Word document named .jpg, recognised by the file-format signatures"

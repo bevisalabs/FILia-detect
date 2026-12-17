@@ -1,5 +1,31 @@
 # Changelog
 
+## filia-media 2026.12.2
+
+- Needs FILia 0.1.5, which identifies types with a fallback to the `file-format` signatures,
+  walks every file through its whole length (no 8 MiB budget), opens archives, compressed files,
+  PDF attachments and appended files and checks every file inside them, and finds active
+  content in PDFs.
+- New category `containers` (FM-060…066): every archive gets a low finding of its own (FILia
+  opens archives only with `--open-archives`, off by default until it runs in a sandbox);
+  encrypted members, decompression bombs, Zip Slip paths, damaged archives, nesting too deep,
+  archive formats FILia cannot open yet (RAR).
+- FM-066 (medium) covers everything that was not opened: archives while opening is off
+  (`unpack:closed`), RAR, and PDFs not fully checked (`pdf:uninspected`). `unpack:opened` says
+  that an archive was opened. FM-024 (a check stopped at a guard) and FM-078 (encrypted PDF)
+  are medium, so `--fail-on medium` catches every incomplete check.
+- New category `pdf` (FM-070…079): JavaScript, launch, submit and import actions, attached
+  files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions,
+  encryption, broken structure.
+- New category `yara` (FM-080): a rule of a YARA rule set the user installed with
+  `filia models` matched (FILia ships no third-party YARA rules).
+- FM-003 also fires on `disguised:document` (document formats found by the fallback signatures);
+  FM-005 covers all archive and compressed formats; FM-024 describes the time, temporary disk
+  space and memory guards and what to do for each.
+- Vocabulary: signals `disguised:document`, `container:*`, `unpack:*`, `pdf:*`; the types `zip`,
+  `rar`, `7z`, `gzip`, `bzip2`, `xz`, `zstd`, `tar` (the type `archive` still matches all of
+  them); the `content` region also holds PDF scripts and XFA forms, whole, in overlapping parts.
+
 ## filia-names 2026.12.1
 
 - New ruleset for the names of any file (needs FILia 0.1.3): 61 rules in 8 categories (shell,

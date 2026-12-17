@@ -150,7 +150,7 @@ description = "the file ends before its format says it should"
 [[signal]]
 id = "limit"
 since = "0.1.2"
-description = "checking the structure needed more than the 8 MiB read budget"
+description = "the check stopped at a guard: until 0.1.4 the 8 MiB read budget; since 0.1.5 the time limit per file, the temporary disk space for unpacked data, or 64 MiB of memory for one structure (the detail says which)"
 
 [[signal]]
 id = "motion-photo"
@@ -226,6 +226,166 @@ description = "the file name is not valid UTF-8"
 
 # --- regions: where `text` rules search ---------------------------------------
 
+[[signal]]
+id = "disguised:document"
+since = "0.1.5"
+description = "the content is a document format (by the file-format signatures) although the extension says photo or video"
+
+[[signal]]
+id = "container:zip"
+since = "0.1.5"
+description = "the file is a ZIP archive; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:rar"
+since = "0.1.5"
+description = "the file is a RAR archive"
+
+[[signal]]
+id = "container:7z"
+since = "0.1.5"
+description = "the file is a 7z archive; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:gzip"
+since = "0.1.5"
+description = "the file is a gzip-compressed file; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:bzip2"
+since = "0.1.5"
+description = "the file is a bzip2-compressed file; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:xz"
+since = "0.1.5"
+description = "the file is a xz-compressed file; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:zstd"
+since = "0.1.5"
+description = "the file is a zstd-compressed file; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "container:tar"
+since = "0.1.5"
+description = "the file is a tar archive; FILia opens it and checks every file inside (except RAR, see unpack:unsupported)"
+
+[[signal]]
+id = "unpack:encrypted"
+since = "0.1.5"
+description = "files in an archive are encrypted and could not be checked"
+
+[[signal]]
+id = "unpack:damaged"
+since = "0.1.5"
+description = "parts of an archive or compressed stream could not be unpacked"
+
+[[signal]]
+id = "unpack:bomb"
+since = "0.1.5"
+description = "a member unpacks to more than 100 times its packed size and at least 256 MiB (decompression bomb)"
+
+[[signal]]
+id = "unpack:path"
+since = "0.1.5"
+description = "an archive holds paths or links that leave the folder it is unpacked to (absolute paths, ..)"
+
+[[signal]]
+id = "unpack:depth"
+since = "0.1.5"
+description = "files nested more than 16 deep (archives in archives) were not opened"
+
+[[signal]]
+id = "unpack:unsupported"
+since = "0.1.5"
+description = "an archive format FILia cannot open yet (RAR): the files inside were not checked"
+
+[[signal]]
+id = "pdf:javascript"
+since = "0.1.5"
+description = "a PDF holds JavaScript (/JS, /JavaScript)"
+
+[[signal]]
+id = "pdf:launch"
+since = "0.1.5"
+description = "a PDF holds a /Launch action, which starts a program or opens a file"
+
+[[signal]]
+id = "pdf:submit-form"
+since = "0.1.5"
+description = "a PDF holds a /SubmitForm action, which sends form data to an address"
+
+[[signal]]
+id = "pdf:import-data"
+since = "0.1.5"
+description = "a PDF holds an /ImportData action"
+
+[[signal]]
+id = "pdf:embedded-file"
+since = "0.1.5"
+description = "a PDF holds attached files (/EmbeddedFile); each is checked as a file of its own"
+
+[[signal]]
+id = "pdf:rich-media"
+since = "0.1.5"
+description = "a PDF holds Flash or other rich media (/RichMedia)"
+
+[[signal]]
+id = "pdf:xfa"
+since = "0.1.5"
+description = "a PDF holds an XFA form, which can carry scripts"
+
+[[signal]]
+id = "pdf:open-action"
+since = "0.1.5"
+description = "a PDF has an action that runs when it is opened (/OpenAction)"
+
+[[signal]]
+id = "pdf:auto-action"
+since = "0.1.5"
+description = "a PDF has actions that run on events such as opening a page (/AA)"
+
+[[signal]]
+id = "pdf:remote-goto"
+since = "0.1.5"
+description = "a PDF links into another file or an attached file (/GoToR, /GoToE)"
+
+[[signal]]
+id = "pdf:encrypted"
+since = "0.1.5"
+description = "a PDF is encrypted (/Encrypt); its streams may hide content from the checks"
+
+[[signal]]
+id = "pdf:obfuscated-name"
+since = "0.1.5"
+description = "a PDF writes a keyword such as /JavaScript with #xx escapes, a way to hide it from scanners"
+
+[[signal]]
+id = "pdf:damaged"
+since = "0.1.5"
+description = "a PDF cannot be parsed; only the keyword scan of the whole file and its streams was done"
+
+[[signal]]
+id = "unpack:closed"
+since = "0.1.5"
+description = "an archive or compressed file was not opened because opening is turned off (--open-archives); the files inside were not checked"
+
+[[signal]]
+id = "unpack:opened"
+since = "0.1.5"
+description = "an archive or compressed file was opened and the files inside were checked (the detail says how many)"
+
+[[signal]]
+id = "pdf:uninspected"
+since = "0.1.5"
+description = "parts of a PDF were not checked: the file or its unpacked streams are too large for the parser, or a stream uses a filter FILia did not decode; the keyword scan of the whole file and its zlib streams was still done"
+
+[[signal]]
+id = "yara:match"
+since = "0.1.5"
+description = "a rule of a YARA rule set the user installed with `filia models` matched (FILia built with the yara feature); the detail names the rule and the set"
+
 [[region]]
 id = "metadata"
 since = "0.1.2"
@@ -239,7 +399,7 @@ description = "data after the end of the format, except legitimate trailers"
 [[region]]
 id = "content"
 since = "0.1.2"
-description = "the first MiB of a file whose content is a risky format (see the disguised:* signals)"
+description = "the first MiB of a file whose content is a risky format (see the disguised:* signals); since 0.1.5 also the JavaScript and XFA forms of PDFs, whole, in parts of 1 MiB that overlap by 4 KiB (up to 64 MiB of one script; past that the signal limit says so)"
 
 [[region]]
 id = "name"
@@ -394,6 +554,46 @@ since = "0.1.2"
 description = "PHP code"
 
 [[type]]
+id = "zip"
+since = "0.1.5"
+description = "ZIP archive"
+
+[[type]]
+id = "rar"
+since = "0.1.5"
+description = "RAR archive"
+
+[[type]]
+id = "7z"
+since = "0.1.5"
+description = "7z archive"
+
+[[type]]
+id = "gzip"
+since = "0.1.5"
+description = "gzip-compressed file"
+
+[[type]]
+id = "bzip2"
+since = "0.1.5"
+description = "bzip2-compressed file"
+
+[[type]]
+id = "xz"
+since = "0.1.5"
+description = "xz-compressed file"
+
+[[type]]
+id = "zstd"
+since = "0.1.5"
+description = "zstd-compressed file"
+
+[[type]]
+id = "tar"
+since = "0.1.5"
+description = "tar archive"
+
+[[type]]
 id = "archive"
 since = "0.1.2"
-description = "archive (ZIP, RAR, 7z, gzip, …)"
+description = "any archive or compressed file (zip, rar, 7z, gzip, bzip2, xz, zstd, tar); the only archive type before 0.1.5, still accepted"

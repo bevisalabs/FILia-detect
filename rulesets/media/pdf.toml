@@ -1,0 +1,91 @@
+# filia-media / Active content in PDFs
+#
+# A normal PDF holds text, pictures and fonts. JavaScript, actions that start programs, send or
+# load data, attached files, Flash and XFA forms are active content that viewers run or offer to
+# open; none of it is needed to show a document. FILia finds the keywords in the whole file and in
+# every compressed stream, also when they are written with #xx escapes, and checks attached files
+# as files of their own. The script text is in the `content` region, so the code rules search it.
+# Signals: pdf:*.
+#
+# Rule ids in this file: FM-070 … FM-079. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/pdf.toml.
+
+[category]
+id = "pdf"
+title = "Active content in PDFs"
+ids = "FM-070..FM-079"
+
+[[rule]]
+id = "FM-070"
+severity = "high"
+title = "JavaScript in a PDF"
+description = "The PDF holds JavaScript. Viewers run it when the document or a page opens or a field changes; it is the usual way PDF exploits reach a bug in the viewer (e.g. Adobe Reader's Collab.getIcon and util.printf)."
+references = ["CVE-2009-0927", "CVE-2008-2992", "https://attack.mitre.org/techniques/T1204/002/"]
+signals = ["pdf:javascript"]
+
+[[rule]]
+id = "FM-071"
+severity = "high"
+title = "PDF action that starts a program"
+description = "The PDF holds a /Launch action, which asks the viewer to run a program or open a file (the \"PDF launch\" social-engineering trick)."
+references = ["CVE-2010-1240"]
+signals = ["pdf:launch"]
+
+[[rule]]
+id = "FM-072"
+severity = "medium"
+title = "PDF that sends or loads data"
+description = "The PDF holds a /SubmitForm or /ImportData action: it can send what is typed into it, or data about the reader, to an address, or load data from elsewhere."
+signals = ["pdf:submit-form", "pdf:import-data"]
+
+[[rule]]
+id = "FM-073"
+severity = "medium"
+title = "File attached to a PDF"
+description = "The PDF carries attached files. With --open-archives FILia checks each of them as a file of its own (findings 'in attached file …'). Attachments are used to deliver programs and scripts inside an innocent-looking document."
+references = ["https://attack.mitre.org/techniques/T1027/006/"]
+signals = ["pdf:embedded-file"]
+
+[[rule]]
+id = "FM-074"
+severity = "medium"
+title = "Flash or XFA form in a PDF"
+description = "The PDF holds rich media (Flash) or an XFA form. Both carry their own scripts and have been a frequent target of viewer exploits; neither is needed to show a document."
+references = ["CVE-2010-1297", "CVE-2013-0640"]
+signals = ["pdf:rich-media", "pdf:xfa"]
+
+[[rule]]
+id = "FM-075"
+severity = "high"
+title = "PDF keyword hidden with escapes"
+description = "The PDF writes an active-content keyword such as /JavaScript with #xx escapes (/J#61vaScript). Viewers read it as the keyword; scanners that look for the plain word miss it. Legitimate PDF writers have no reason to do this."
+references = ["https://blog.didierstevens.com/programs/pdf-tools/"]
+signals = ["pdf:obfuscated-name"]
+
+[[rule]]
+id = "FM-076"
+severity = "low"
+title = "PDF that runs actions by itself"
+description = "The PDF has actions that run when it is opened or on events (/OpenAction, /AA), or links into other files (/GoToR, /GoToE). Often just 'open at page 1'; combined with the findings above it is how active content starts without a click."
+signals = ["pdf:auto-action", "pdf:remote-goto"]
+
+[[rule]]
+id = "FM-077"
+severity = "info"
+title = "PDF opens with an action"
+description = "The PDF names an /OpenAction. Most of them only set the first page or zoom; it matters only together with JavaScript or other active content."
+signals = ["pdf:open-action"]
+
+[[rule]]
+id = "FM-078"
+severity = "medium"
+title = "Encrypted PDF"
+description = "The PDF is encrypted. Many are encrypted only to restrict printing or copying, but its strings and streams, object streams too, could not be read, so active content inside them was not checked. Rated medium because the check is incomplete, not because encryption is bad."
+signals = ["pdf:encrypted"]
+
+[[rule]]
+id = "FM-079"
+severity = "low"
+title = "PDF that cannot be parsed"
+description = "The PDF's structure is broken, so only the keyword scan of the whole file and its streams was done. Viewers repair such files silently; broken structure is also used to confuse scanners."
+signals = ["pdf:damaged"]

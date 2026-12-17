@@ -31,9 +31,9 @@ signals = ["disguised:svg", "disguised:mvg", "disguised:xml"]
 id = "FM-003"
 severity = "high"
 title = "Document format disguised as a photo"
-description = "The file is PDF, PostScript or JBIG2 with a photo or video extension. Such formats are processed by complex interpreters (Ghostscript, PDF and JBIG2 decoders); the FORCEDENTRY exploit hid a PDF with JBIG2 data in a file named .gif."
+description = "The file is PDF, PostScript, JBIG2 or another document format with a photo or video extension. Such formats are processed by complex interpreters (Ghostscript, PDF and JBIG2 decoders); the FORCEDENTRY exploit hid a PDF with JBIG2 data in a file named .gif."
 references = ["CVE-2021-30860"]
-signals = ["disguised:pdf", "disguised:postscript", "disguised:jbig2"]
+signals = ["disguised:pdf", "disguised:postscript", "disguised:jbig2", "disguised:document"]
 
 [[rule]]
 id = "FM-004"
@@ -46,7 +46,7 @@ signals = ["disguised:executable", "disguised:script", "disguised:php", "disguis
 id = "FM-005"
 severity = "medium"
 title = "Archive disguised as a photo or video"
-description = "The file is an archive (ZIP, RAR, 7z, gzip) with a photo or video extension."
+description = "The file is an archive or compressed file (ZIP, RAR, 7z, tar, gzip, bzip2, xz, zstd) with a photo or video extension. FILia opens it and checks the files inside as well."
 signals = ["disguised:archive"]
 
 [[rule]]

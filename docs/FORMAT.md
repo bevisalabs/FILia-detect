@@ -6,11 +6,16 @@ the rules look at.
 
 ## How FILia checks a file
 
-1. **Scope:** the **name** of every file (since FILia 0.1.3); the **content** by default only of
-   files with a photo or video extension (`jpg`, `heic`, `png`, `mp4`, `mov`, `mkv`, …);
-   `filia inspect --all-files` checks the content of every file.
-2. **Built-in format checks** read the file without decoding pixels (at most 8 MiB per file)
-   and produce:
+1. **Scope:** the **name** of every file (since FILia 0.1.3); the **content** by default of
+   files with a photo or video extension (`jpg`, `heic`, `png`, `mp4`, `mov`, `mkv`, …) and,
+   since 0.1.5, of PDFs and archives (`pdf`, `zip`, `7z`, `tar`, `gz`, `tgz`, `bz2`, `xz`, `zst`,
+   `rar`, …); `filia inspect --all-files` checks the content of every file.
+2. **Built-in format checks** identify the real type from the content, then follow the file's
+   structure through its whole length without decoding pixels (no size limit since 0.1.5; a
+   time limit per file, `limit` signal when it is reached). Archives, compressed files, PDF
+   attachments and data appended after an image are opened, and **every file inside is checked
+   like a file on disk**: its rules fire on it, and FILia shows the way in (`in a.tar › b.jpg: …`).
+   The checks produce:
    - **signals**: facts such as "the content is DjVu, the name says .jpg" or "data after the
      end of the image", each with a detail text and a byte offset;
    - **regions**: text-bearing parts of the file (metadata, appended data, …).
