@@ -25,6 +25,9 @@ anomaly is not proof of an attack.
 | [`rulesets/names/`](rulesets/names) | `filia-names`: file names of any file, 61 rules in 8 categories |
 | [`tests/media/`](tests/media), [`tests/names/`](tests/names) | test cases: every rule must fire on its examples and text rules must stay silent on harmless text |
 | [`schema/vocabulary.toml`](schema/vocabulary.toml) | the signals, regions and content types FILia produces, with the version that introduced them |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | how the rules fit into FILia, id ranges, binding rules and key decisions |
+| [`TESTING.md`](TESTING.md) | every test, including the end-to-end tests with real samples that are still to run |
+| [`AGENTS.md`](AGENTS.md) | guidance for AI agents working on the rules |
 | [`docs/FORMAT.md`](docs/FORMAT.md) | rule and test case format, severity guide, loading |
 | [`tools/validate.py`](tools/validate.py) | checks structure, ids, vocabulary, coverage and runs the cases (Python 3.11+, no dependencies) |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | adding or changing a rule, versions, releasing to FILia |
