@@ -1,0 +1,42 @@
+# Test cases for rulesets/media/appended.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-010"
+fires = true
+signals = ["trailing:executable"]
+note = "MP4 with an ELF program after the last box"
+
+[[case]]
+rule = "FM-011"
+fires = true
+signals = ["trailing:script"]
+note = "GIF89a…<?php web shell"
+
+[[case]]
+rule = "FM-012"
+fires = true
+signals = ["trailing:archive"]
+note = "JPEG+ZIP polyglot"
+
+[[case]]
+rule = "FM-013"
+fires = true
+signals = ["trailing:unknown"]
+
+[[case]]
+rule = "FM-013"
+fires = true
+signals = ["trailing:text"]
+
+[[case]]
+rule = "FM-013"
+fires = false
+signals = ["motion-photo"]
+note = "a motion photo is a legitimate trailer"
+
+[[case]]
+rule = "FM-010"
+fires = false
+signals = ["samsung-trailer"]
+note = "Samsung SEFT data is a legitimate trailer"

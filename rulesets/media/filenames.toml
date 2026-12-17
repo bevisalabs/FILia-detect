@@ -1,0 +1,20 @@
+# filia-media / File names
+#
+# Text rules on the file name itself.
+#
+# Rule ids in this file: FM-050 … FM-059. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/filenames.toml.
+
+[category]
+id = "filenames"
+title = "File names"
+ids = "FM-050..FM-059"
+
+[[rule]]
+id = "FM-050"
+severity = "high"
+title = "Shell characters in the file name"
+description = "The file name ends with a pipe or contains command substitution. ExifTool before 12.38 ran file names ending in | as commands."
+references = ["CVE-2022-23935"]
+text = '''(\|\s*$|\$\(|`)'''
+regions = ["name"]

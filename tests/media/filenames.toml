@@ -1,0 +1,34 @@
+# Test cases for rulesets/media/filenames.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-050"
+fires = true
+region = "name"
+text = "photo.jpg |"
+note = "ExifTool CVE-2022-23935: a name ending in a pipe runs as a command"
+
+[[case]]
+rule = "FM-050"
+fires = true
+region = "name"
+text = "$(reboot).jpg"
+
+[[case]]
+rule = "FM-050"
+fires = true
+region = "name"
+text = "img`id`.png"
+
+[[case]]
+rule = "FM-050"
+fires = false
+region = "name"
+text = "Holiday (2026) - beach | best of.jpg"
+note = "a pipe inside the name is not at the end"
+
+[[case]]
+rule = "FM-050"
+fires = false
+region = "name"
+text = "Costs $100 (approx).jpg"

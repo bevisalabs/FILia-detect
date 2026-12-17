@@ -1,0 +1,19 @@
+# Test cases for rulesets/media/embedded.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-030"
+fires = true
+signals = ["embedded:executable"]
+note = "a Windows program inside an EXIF field"
+
+[[case]]
+rule = "FM-031"
+fires = true
+signals = ["embedded:archive"]
+
+[[case]]
+rule = "FM-030"
+fires = false
+signals = ["trailing:executable"]
+note = "appended programs are FM-010, not FM-030"

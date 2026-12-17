@@ -1,0 +1,35 @@
+# Test cases for rulesets/media/structure.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-020"
+fires = true
+signals = ["bounds"]
+note = "a box claims more bytes than the file has"
+
+[[case]]
+rule = "FM-021"
+fires = true
+signals = ["depth"]
+
+[[case]]
+rule = "FM-022"
+fires = true
+signals = ["crc"]
+
+[[case]]
+rule = "FM-023"
+fires = true
+signals = ["truncated"]
+note = "an interrupted copy"
+
+[[case]]
+rule = "FM-024"
+fires = true
+signals = ["limit"]
+
+[[case]]
+rule = "FM-020"
+fires = false
+signals = ["truncated"]
+note = "a cut-off file is reported as truncated, not as broken lengths"

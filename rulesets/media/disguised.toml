@@ -1,0 +1,64 @@
+# filia-media / Disguised formats
+#
+# The content is another format than the photo or video extension promises: a document, vector drawing, script, program or archive that a tool would interpret if it trusted the content.
+# Signals: disguised:<type>, mismatch, unknown-type.
+#
+# Rule ids in this file: FM-001 … FM-009. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/disguised.toml.
+
+[category]
+id = "disguised"
+title = "Disguised formats"
+ids = "FM-001..FM-009"
+
+[[rule]]
+id = "FM-001"
+severity = "high"
+title = "DjVu document disguised as a photo or video"
+description = "The file is a DjVu document with a photo or video extension. ExifTool before 12.24 evaluated DjVu annotations as Perl code; such files were used to run commands on servers that read metadata of uploads (GitLab)."
+references = ["CVE-2021-22204"]
+signals = ["disguised:djvu"]
+
+[[rule]]
+id = "FM-002"
+severity = "high"
+title = "Vector or drawing script disguised as a photo"
+description = "The file is SVG, MVG or XML with a photo or video extension. ImageMagick and similar tools interpret such files and their commands (\"ImageTragick\")."
+references = ["CVE-2016-3714"]
+signals = ["disguised:svg", "disguised:mvg", "disguised:xml"]
+
+[[rule]]
+id = "FM-003"
+severity = "high"
+title = "Document format disguised as a photo"
+description = "The file is PDF, PostScript or JBIG2 with a photo or video extension. Such formats are processed by complex interpreters (Ghostscript, PDF and JBIG2 decoders); the FORCEDENTRY exploit hid a PDF with JBIG2 data in a file named .gif."
+references = ["CVE-2021-30860"]
+signals = ["disguised:pdf", "disguised:postscript", "disguised:jbig2"]
+
+[[rule]]
+id = "FM-004"
+severity = "high"
+title = "Program or script disguised as a photo or video"
+description = "The file is an executable, a script, PHP or HTML with a photo or video extension."
+signals = ["disguised:executable", "disguised:script", "disguised:php", "disguised:html"]
+
+[[rule]]
+id = "FM-005"
+severity = "medium"
+title = "Archive disguised as a photo or video"
+description = "The file is an archive (ZIP, RAR, 7z, gzip) with a photo or video extension."
+signals = ["disguised:archive"]
+
+[[rule]]
+id = "FM-006"
+severity = "info"
+title = "Photo or video format differs from the extension"
+description = "The file is a different photo or video format than its extension says (e.g. a PNG named .jpg). Usually harmless, but tools that trust the extension may handle it wrongly."
+signals = ["mismatch"]
+
+[[rule]]
+id = "FM-007"
+severity = "low"
+title = "Not a known photo or video format"
+description = "The content matches no known photo or video format although the extension says so."
+signals = ["unknown-type"]

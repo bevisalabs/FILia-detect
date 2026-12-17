@@ -1,0 +1,51 @@
+# filia-media / Code hidden in the file
+#
+# Text rules: shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or the content of disguised files.
+# These rules never search compressed image or video data (it is nearly random).
+#
+# Rule ids in this file: FM-040 … FM-049. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/code.toml.
+
+[category]
+id = "code"
+title = "Code hidden in the file"
+ids = "FM-040..FM-049"
+
+[[rule]]
+id = "FM-040"
+severity = "high"
+title = "Shell command hidden in the file"
+description = "Metadata, appended data or a disguised file contains shell command syntax: command substitution, a download piped into a shell, or a shell invocation. Tools that pass metadata to a shell would run it."
+text = '''(?i)(\$\([a-z_./ ][^)\n]{0,200}\)|\b(curl|wget|fetch)\s+[^\s]{1,300}\s*\|\s*(ba|z|da|k)?sh\b|\b(ba|z|da)?sh\s+-c\s|/bin/(ba|z|da)?sh\b|\bnc\s+(-[a-z]*e|-c)\b)'''
+regions = ["metadata", "trailing", "content"]
+
+[[rule]]
+id = "FM-041"
+severity = "high"
+title = "Perl or system call hidden in the file"
+description = "Metadata, appended data or a disguised file contains Perl-style code such as system(), exec() or qx//; the ExifTool DjVu exploit used annotations like \"\\c${system('id')};\"."
+references = ["CVE-2021-22204"]
+text = '''(\$\{\s*(system|exec|qx|`)|\b(system|exec|eval|passthru|shell_exec|popen|proc_open)\s*\(\s*['"$`])'''
+
+[[rule]]
+id = "FM-042"
+severity = "high"
+title = "PHP code hidden in the file"
+description = "Metadata or appended data contains PHP code; images with PHP in comments or EXIF are used as web shells on servers that include uploaded files."
+text = '''(?i)<\?(php|=)'''
+
+[[rule]]
+id = "FM-043"
+severity = "medium"
+title = "Script or HTML event handler hidden in the file"
+description = "Metadata contains HTML script tags or event handlers; web galleries that show metadata unescaped would run them (stored XSS)."
+text = '''(?i)(<script[\s>]|javascript:|\bon(error|load|mouseover|focus)\s*=)'''
+
+[[rule]]
+id = "FM-044"
+severity = "info"
+title = "JSON object in metadata"
+description = "A metadata field holds a JSON object. Some phones write JSON (e.g. Xiaomi settings), but tools that parse embedded JSON have been attacked through it: immich stopped ExifTool from reading the JSON metadata group after an RCE through uploads (Dec 2026)."
+references = ["https://github.com/immich-app/immich/pull/34126"]
+text = '''^\s*\{\s*"[A-Za-z0-9_ -]{1,64}"\s*:'''
+regions = ["metadata"]

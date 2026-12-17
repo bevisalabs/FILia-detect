@@ -1,0 +1,18 @@
+# filia-media: anomalies in photo and video files.
+#
+# This folder is one ruleset: this file names it, every other *.toml file in
+# the folder holds the rules of one category. FILia bundles this ruleset at
+# build time (submodule `detect/` of FILia) and loads newer copies with
+# `--rules <checkout of this repository>`.
+#
+# Raise `version` with every change to a rule (YYYY.MM.N): FILia re-checks all
+# files on a rescan when the version differs, and a checkout with the same name
+# replaces the bundled copy.
+
+[ruleset]
+name = "filia-media"
+version = "2026.12.1"
+description = "Disguised formats, appended payloads, broken structures and code in metadata of photos and videos"
+id_prefix = "FM"
+# the oldest FILia that knows every signal, region and type these rules use
+min_filia = "0.1.2"

@@ -1,0 +1,41 @@
+# filia-media / Appended data (polyglots)
+#
+# Data after the end of the image or video: programs, scripts or archives glued to a picture.
+# Legitimate trailers (motion photos, Samsung SEFT, zero padding) are recognised by FILia and never reach these rules.
+# Signals: trailing:<kind>.
+#
+# Rule ids in this file: FM-010 … FM-019. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/appended.toml.
+
+[category]
+id = "appended"
+title = "Appended data (polyglots)"
+ids = "FM-010..FM-019"
+
+[[rule]]
+id = "FM-010"
+severity = "high"
+title = "Program appended to a photo or video"
+description = "An executable follows the end of the image or video data. Viewers ignore it, other tools may extract or run it."
+signals = ["trailing:executable"]
+
+[[rule]]
+id = "FM-011"
+severity = "high"
+title = "Script appended to a photo or video"
+description = "A script, PHP or HTML follows the end of the image data (e.g. GIF89a…<?php web shells uploaded as pictures)."
+signals = ["trailing:script"]
+
+[[rule]]
+id = "FM-012"
+severity = "medium"
+title = "Archive appended to a photo or video"
+description = "A ZIP or other archive follows the image data: the file is a picture and an archive at once (polyglot)."
+signals = ["trailing:archive"]
+
+[[rule]]
+id = "FM-013"
+severity = "low"
+title = "Unexplained data after the end of the image"
+description = "Data follows the end of the image or video that is not a known trailer (motion photo, Samsung data). Often left by editing tools; can also hide content."
+signals = ["trailing:unknown", "trailing:text", "trailing:document", "trailing:image", "trailing:video"]

@@ -1,0 +1,48 @@
+# filia-media / Broken structure
+#
+# Length fields, nesting and checksums that real cameras and editors never produce, the way decoder bugs are triggered.
+# Signals: bounds, depth, crc, truncated, limit.
+#
+# Rule ids in this file: FM-020 … FM-029. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/structure.toml.
+
+[category]
+id = "structure"
+title = "Broken structure"
+ids = "FM-020..FM-029"
+
+[[rule]]
+id = "FM-020"
+severity = "medium"
+title = "Length fields point beyond the data"
+description = "A segment, chunk, box or tag claims more bytes than there are. Cameras do not produce this; malformed lengths are how decoder bugs (buffer overflows) are triggered, e.g. in libwebp."
+references = ["CVE-2023-4863"]
+signals = ["bounds"]
+
+[[rule]]
+id = "FM-021"
+severity = "medium"
+title = "Structures nested too deeply"
+description = "Boxes or lists are nested far deeper than any camera or editor produces; deep nesting exhausts parsers."
+signals = ["depth"]
+
+[[rule]]
+id = "FM-022"
+severity = "low"
+title = "Damaged metadata chunk"
+description = "A metadata chunk has a wrong checksum."
+signals = ["crc"]
+
+[[rule]]
+id = "FM-023"
+severity = "info"
+title = "File is cut off"
+description = "The file ends before its format says it should: typically an interrupted download or copy."
+signals = ["truncated"]
+
+[[rule]]
+id = "FM-024"
+severity = "info"
+title = "Inspection stopped early"
+description = "Checking the structure would have needed more than 8 MiB of reads; the rest of the file was not checked."
+signals = ["limit"]

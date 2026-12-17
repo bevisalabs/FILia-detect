@@ -1,0 +1,332 @@
+# The vocabulary rules can use: signals, regions and content types that FILia
+# produces. FILia checks every loaded rule against its own copy of this list
+# and its tests compare that copy with this file, so both stay in step.
+#
+# `since`: the first FILia version that produces it. A ruleset that uses an
+# entry must set `min_filia` to at least that version.
+
+# --- signals: facts found by the built-in format checks ---------------------
+
+[[signal]]
+id = "disguised:djvu"
+since = "0.1.2"
+description = "the content is a DjVu document although the extension says photo or video"
+
+[[signal]]
+id = "disguised:svg"
+since = "0.1.2"
+description = "the content is a SVG drawing although the extension says photo or video"
+
+[[signal]]
+id = "disguised:mvg"
+since = "0.1.2"
+description = "the content is a ImageMagick MVG drawing script although the extension says photo or video"
+
+[[signal]]
+id = "disguised:xml"
+since = "0.1.2"
+description = "the content is a XML document although the extension says photo or video"
+
+[[signal]]
+id = "disguised:html"
+since = "0.1.2"
+description = "the content is a HTML page although the extension says photo or video"
+
+[[signal]]
+id = "disguised:pdf"
+since = "0.1.2"
+description = "the content is a PDF document although the extension says photo or video"
+
+[[signal]]
+id = "disguised:postscript"
+since = "0.1.2"
+description = "the content is a PostScript program although the extension says photo or video"
+
+[[signal]]
+id = "disguised:jbig2"
+since = "0.1.2"
+description = "the content is a JBIG2 bitmap stream although the extension says photo or video"
+
+[[signal]]
+id = "disguised:executable"
+since = "0.1.2"
+description = "the content is a program (Windows PE, ELF, Mach-O) although the extension says photo or video"
+
+[[signal]]
+id = "disguised:script"
+since = "0.1.2"
+description = "the content is a script with a #! line although the extension says photo or video"
+
+[[signal]]
+id = "disguised:php"
+since = "0.1.2"
+description = "the content is a PHP code although the extension says photo or video"
+
+[[signal]]
+id = "disguised:archive"
+since = "0.1.2"
+description = "the content is a archive (ZIP, RAR, 7z, gzip, …) although the extension says photo or video"
+
+[[signal]]
+id = "mismatch"
+since = "0.1.2"
+description = "the content is another photo or video format than the extension says (a PNG named .jpg)"
+
+[[signal]]
+id = "unknown-type"
+since = "0.1.2"
+description = "the content is no known format although the extension says photo or video"
+
+[[signal]]
+id = "trailing:executable"
+since = "0.1.2"
+description = "after the end of the image or video follows a program"
+
+[[signal]]
+id = "trailing:script"
+since = "0.1.2"
+description = "after the end of the image or video follows a script, PHP or HTML"
+
+[[signal]]
+id = "trailing:archive"
+since = "0.1.2"
+description = "after the end of the image or video follows an archive"
+
+[[signal]]
+id = "trailing:document"
+since = "0.1.2"
+description = "after the end of the image or video follows a document (PDF, …)"
+
+[[signal]]
+id = "trailing:image"
+since = "0.1.2"
+description = "after the end of the image or video follows another image"
+
+[[signal]]
+id = "trailing:video"
+since = "0.1.2"
+description = "after the end of the image or video follows video data that is not a recognised motion photo"
+
+[[signal]]
+id = "trailing:text"
+since = "0.1.2"
+description = "after the end of the image or video follows plain text"
+
+[[signal]]
+id = "trailing:unknown"
+since = "0.1.2"
+description = "after the end of the image or video follows unrecognised data"
+
+[[signal]]
+id = "embedded:executable"
+since = "0.1.2"
+description = "metadata contains a program signature"
+
+[[signal]]
+id = "embedded:archive"
+since = "0.1.2"
+description = "metadata contains an archive signature"
+
+[[signal]]
+id = "bounds"
+since = "0.1.2"
+description = "a length or offset points beyond the data"
+
+[[signal]]
+id = "depth"
+since = "0.1.2"
+description = "boxes, chunks or lists are nested deeper than 16 levels"
+
+[[signal]]
+id = "crc"
+since = "0.1.2"
+description = "a PNG text chunk has a wrong checksum"
+
+[[signal]]
+id = "truncated"
+since = "0.1.2"
+description = "the file ends before its format says it should"
+
+[[signal]]
+id = "limit"
+since = "0.1.2"
+description = "checking the structure needed more than the 8 MiB read budget"
+
+[[signal]]
+id = "motion-photo"
+since = "0.1.2"
+description = "a Google or Samsung motion photo video follows the JPEG (legitimate)"
+
+[[signal]]
+id = "samsung-trailer"
+since = "0.1.2"
+description = "a Samsung SEFT trailer follows the JPEG (legitimate)"
+
+# --- regions: where `text` rules search ---------------------------------------
+
+[[region]]
+id = "metadata"
+since = "0.1.2"
+description = "EXIF/TIFF text tags, XMP, IPTC, JPEG comments and APP segments, PNG text chunks, GIF comments, WebP EXIF/XMP, MP4/MOV text and uuid boxes"
+
+[[region]]
+id = "trailing"
+since = "0.1.2"
+description = "data after the end of the format, except legitimate trailers"
+
+[[region]]
+id = "content"
+since = "0.1.2"
+description = "the first MiB of a file whose content is a risky format (see the disguised:* signals)"
+
+[[region]]
+id = "name"
+since = "0.1.2"
+description = "the file name"
+
+# --- types: detected content formats, for `types = [...]` ---------------------
+
+[[type]]
+id = "jpeg"
+since = "0.1.2"
+description = "JPEG"
+
+[[type]]
+id = "png"
+since = "0.1.2"
+description = "PNG"
+
+[[type]]
+id = "gif"
+since = "0.1.2"
+description = "GIF"
+
+[[type]]
+id = "webp"
+since = "0.1.2"
+description = "WebP"
+
+[[type]]
+id = "bmp"
+since = "0.1.2"
+description = "BMP"
+
+[[type]]
+id = "tiff"
+since = "0.1.2"
+description = "TIFF (also most camera RAW formats)"
+
+[[type]]
+id = "heic"
+since = "0.1.2"
+description = "HEIC/HEIF"
+
+[[type]]
+id = "avif"
+since = "0.1.2"
+description = "AVIF"
+
+[[type]]
+id = "jxl"
+since = "0.1.2"
+description = "JPEG XL"
+
+[[type]]
+id = "cr3"
+since = "0.1.2"
+description = "Canon CR3"
+
+[[type]]
+id = "mp4"
+since = "0.1.2"
+description = "MP4"
+
+[[type]]
+id = "mov"
+since = "0.1.2"
+description = "QuickTime MOV"
+
+[[type]]
+id = "3gp"
+since = "0.1.2"
+description = "3GP"
+
+[[type]]
+id = "avi"
+since = "0.1.2"
+description = "AVI"
+
+[[type]]
+id = "riff"
+since = "0.1.2"
+description = "other RIFF container"
+
+[[type]]
+id = "matroska"
+since = "0.1.2"
+description = "Matroska/WebM"
+
+[[type]]
+id = "mpeg"
+since = "0.1.2"
+description = "MPEG program/transport stream"
+
+[[type]]
+id = "djvu"
+since = "0.1.2"
+description = "DjVu document"
+
+[[type]]
+id = "svg"
+since = "0.1.2"
+description = "SVG drawing"
+
+[[type]]
+id = "mvg"
+since = "0.1.2"
+description = "ImageMagick MVG drawing script"
+
+[[type]]
+id = "xml"
+since = "0.1.2"
+description = "XML document"
+
+[[type]]
+id = "html"
+since = "0.1.2"
+description = "HTML page"
+
+[[type]]
+id = "pdf"
+since = "0.1.2"
+description = "PDF document"
+
+[[type]]
+id = "postscript"
+since = "0.1.2"
+description = "PostScript program"
+
+[[type]]
+id = "jbig2"
+since = "0.1.2"
+description = "JBIG2 bitmap stream"
+
+[[type]]
+id = "executable"
+since = "0.1.2"
+description = "program (Windows PE, ELF, Mach-O)"
+
+[[type]]
+id = "script"
+since = "0.1.2"
+description = "script with a #! line"
+
+[[type]]
+id = "php"
+since = "0.1.2"
+description = "PHP code"
+
+[[type]]
+id = "archive"
+since = "0.1.2"
+description = "archive (ZIP, RAR, 7z, gzip, …)"

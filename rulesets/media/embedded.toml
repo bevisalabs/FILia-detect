@@ -1,0 +1,26 @@
+# filia-media / Payloads inside metadata
+#
+# Programs or archives stored inside metadata fields.
+# Signals: embedded:executable, embedded:archive.
+#
+# Rule ids in this file: FM-030 … FM-039. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/embedded.toml.
+
+[category]
+id = "embedded"
+title = "Payloads inside metadata"
+ids = "FM-030..FM-039"
+
+[[rule]]
+id = "FM-030"
+severity = "high"
+title = "Program code inside the metadata"
+description = "Metadata contains an executable (Windows or Linux program)."
+signals = ["embedded:executable"]
+
+[[rule]]
+id = "FM-031"
+severity = "medium"
+title = "Archive inside the metadata"
+description = "Metadata contains a ZIP archive."
+signals = ["embedded:archive"]

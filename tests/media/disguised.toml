@@ -1,0 +1,62 @@
+# Test cases for rulesets/media/disguised.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-001"
+fires = true
+signals = ["disguised:djvu"]
+note = "DjVu named .jpg (ExifTool CVE-2021-22204)"
+
+[[case]]
+rule = "FM-002"
+fires = true
+signals = ["disguised:mvg"]
+note = "ImageTragick MVG named .png"
+
+[[case]]
+rule = "FM-002"
+fires = true
+signals = ["disguised:svg"]
+
+[[case]]
+rule = "FM-003"
+fires = true
+signals = ["disguised:pdf"]
+note = "PDF named .gif (FORCEDENTRY)"
+
+[[case]]
+rule = "FM-003"
+fires = true
+signals = ["disguised:jbig2"]
+
+[[case]]
+rule = "FM-004"
+fires = true
+signals = ["disguised:executable"]
+
+[[case]]
+rule = "FM-004"
+fires = true
+signals = ["disguised:php"]
+
+[[case]]
+rule = "FM-005"
+fires = true
+signals = ["disguised:archive"]
+
+[[case]]
+rule = "FM-006"
+fires = true
+signals = ["mismatch"]
+note = "PNG named .jpg"
+
+[[case]]
+rule = "FM-007"
+fires = true
+signals = ["unknown-type"]
+
+[[case]]
+rule = "FM-001"
+fires = false
+signals = ["mismatch"]
+note = "another photo format is not a disguised DjVu"
