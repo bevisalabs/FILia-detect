@@ -16,10 +16,11 @@
 - New category `yara` (FM-080): a rule of a YARA rule set the user installed with
   `filia models` matched (FILia ships no third-party YARA rules).
 - FM-003 also fires on `disguised:document` (document formats found by the fallback signatures);
-  FM-005 covers all archive and compressed formats; FM-024 describes the time and memory guards.
-- Vocabulary: signals `disguised:document`, `container:*`, `unpack:*`, `pdf:*`; the type
-  `archive` is replaced by `zip`, `rar`, `7z`, `gzip`, `bzip2`, `xz`, `zstd`, `tar`; the
-  `content` region also holds PDF scripts and XFA forms.
+  FM-005 covers all archive and compressed formats; FM-024 describes the time, temporary disk
+  space and memory guards and what to do for each.
+- Vocabulary: signals `disguised:document`, `container:*`, `unpack:*`, `pdf:*`; the types `zip`,
+  `rar`, `7z`, `gzip`, `bzip2`, `xz`, `zstd`, `tar` (the type `archive` still matches all of
+  them); the `content` region also holds PDF scripts and XFA forms, whole, in overlapping parts.
 
 ## filia-names 2026.12.1
 

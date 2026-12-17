@@ -150,7 +150,7 @@ description = "the file ends before its format says it should"
 [[signal]]
 id = "limit"
 since = "0.1.2"
-description = "checking the structure needed more than the 8 MiB read budget"
+description = "the check stopped at a guard: until 0.1.4 the 8 MiB read budget; since 0.1.5 the time limit per file, the temporary disk space for unpacked data, or 64 MiB of memory for one structure (the detail says which)"
 
 [[signal]]
 id = "motion-photo"
@@ -384,7 +384,7 @@ description = "data after the end of the format, except legitimate trailers"
 [[region]]
 id = "content"
 since = "0.1.2"
-description = "the first MiB of a file whose content is a risky format (see the disguised:* signals); since 0.1.5 also the JavaScript and XFA forms of PDFs"
+description = "the first MiB of a file whose content is a risky format (see the disguised:* signals); since 0.1.5 also the JavaScript and XFA forms of PDFs, whole, in parts of 1 MiB that overlap by 4 KiB (up to 64 MiB of one script; past that the signal limit says so)"
 
 [[region]]
 id = "name"
@@ -577,3 +577,8 @@ description = "zstd-compressed file"
 id = "tar"
 since = "0.1.5"
 description = "tar archive"
+
+[[type]]
+id = "archive"
+since = "0.1.2"
+description = "any archive or compressed file (zip, rar, 7z, gzip, bzip2, xz, zstd, tar); the only archive type before 0.1.5, still accepted"
