@@ -21,7 +21,7 @@ anomaly is not proof of an attack.
 
 | Path | What |
 |---|---|
-| [`rulesets/media/`](rulesets/media) | `filia-media`: photos, videos, PDFs and archives, 41 rules in 8 categories |
+| [`rulesets/media/`](rulesets/media) | `filia-media`: photos, videos, PDFs and archives, 42 rules in 9 categories |
 | [`rulesets/names/`](rulesets/names) | `filia-names`: file names of any file, 61 rules in 8 categories |
 | [`tests/media/`](tests/media), [`tests/names/`](tests/names) | test cases: every rule must fire on its examples and text rules must stay silent on harmless text |
 | [`schema/vocabulary.toml`](schema/vocabulary.toml) | the signals, regions and content types FILia produces, with the version that introduced them |
@@ -40,6 +40,7 @@ anomaly is not proof of an attack.
 | code | FM-040…049 | shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or disguised files |
 | filenames | FM-050…059 | shell characters in file names |
 | containers | FM-060…069 | every archive or compressed file (opened, the files inside checked too), encrypted members, decompression bombs, paths that leave the target folder, damaged or unsupported archives, nesting too deep |
+| yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia models` matched |
 | pdf | FM-070…079 | JavaScript, launch, submit and import actions, attached files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions, encryption, broken structure |
 
 ## filia-names at a glance

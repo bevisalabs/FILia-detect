@@ -366,6 +366,11 @@ id = "pdf:damaged"
 since = "0.1.5"
 description = "a PDF cannot be parsed; only the keyword scan of the whole file and its streams was done"
 
+[[signal]]
+id = "yara:match"
+since = "0.1.5"
+description = "a rule of a YARA rule set the user installed with `filia models` matched (FILia built with the yara feature); the detail names the rule and the set"
+
 [[region]]
 id = "metadata"
 since = "0.1.2"

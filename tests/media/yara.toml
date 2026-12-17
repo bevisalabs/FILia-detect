@@ -1,0 +1,13 @@
+# Test cases for rulesets/media/yara.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-080"
+fires = true
+signals = ["yara:match"]
+note = "a rule of an installed set matched"
+
+[[case]]
+rule = "FM-080"
+fires = false
+signals = ["container:zip"]

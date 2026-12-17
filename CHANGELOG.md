@@ -13,6 +13,8 @@
 - New category `pdf` (FM-070…079): JavaScript, launch, submit and import actions, attached
   files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions,
   encryption, broken structure.
+- New category `yara` (FM-080): a rule of a YARA rule set the user installed with
+  `filia models` matched (FILia ships no third-party YARA rules).
 - FM-003 also fires on `disguised:document` (document formats found by the fallback signatures);
   FM-005 covers all archive and compressed formats; FM-024 describes the time and memory guards.
 - Vocabulary: signals `disguised:document`, `container:*`, `unpack:*`, `pdf:*`; the type
