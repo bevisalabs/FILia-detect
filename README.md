@@ -40,8 +40,8 @@ anomaly is not proof of an attack.
 | code | FM-040…049 | shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or disguised files |
 | filenames | FM-050…059 | shell characters in file names |
 | containers | FM-060…069 | every archive or compressed file (opened, the files inside checked too), encrypted members, decompression bombs, paths that leave the target folder, damaged or unsupported archives, nesting too deep |
-| yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia models` matched |
 | pdf | FM-070…079 | JavaScript, launch, submit and import actions, attached files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions, encryption, broken structure |
+| yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia models` matched |
 
 ## filia-names at a glance
 
