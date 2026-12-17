@@ -1,5 +1,13 @@
 # Contributing rules
 
+## Licence and contributor agreement
+
+This repository is licensed under AGPL-3.0-or-later ([LICENSE](LICENSE)). The owner plans to
+also license it under other terms (dual licensing). Every contributor other than the owner must
+agree to the [Individual Contributor License Agreement](CLA.md) first (one line in the first pull
+request, see the end of CLA.md). The agreement is a draft that still needs legal review; until
+then, outside contributions are not merged.
+
 ## Adding a rule
 
 1. **Pick the category** in `rulesets/<set>/`. The id is the next free number in the category's

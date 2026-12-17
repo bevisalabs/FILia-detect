@@ -71,4 +71,4 @@ cases again with the real engine when the submodule is updated.
 
 ## License
 
-MIT OR Apache-2.0, like FILia.
+AGPL-3.0-or-later ([LICENSE](LICENSE)): the GNU Affero General Public License, version 3 or (at your option) any later version. The project owner plans to offer FILia under other terms as well (dual licensing, for example for a hosted media-analysis service); contributions are therefore accepted only under the [contributor licence agreement](CLA.md) (draft, pending legal review).

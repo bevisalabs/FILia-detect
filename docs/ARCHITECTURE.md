@@ -66,7 +66,7 @@ must not hard-code a finding whose id is not defined here.
 | YARA | FM-080 reports a match of a user-installed rule set; no third-party rule text lives here |
 | Sandbox | The sandbox's observations (canary changed, writes or links outside the target folder, programs started, network, crash, limits, not run) become signals and rules in FM-100…119, so ids and severities stay owned here. A quiet sandbox run never lowers a static finding |
 | Name rules | `filia-names` checks names of every file. Families outside media plus PDF (injection, secrets) are kept but are candidates for an optional ruleset |
-| Licence | MIT OR Apache-2.0, like FILia. Rules are our own text; references link to sources |
+| Licence | AGPL-3.0-or-later, like FILia (changed from MIT OR Apache-2.0 on 17 Dec 2026), so the owner can dual-license later and offer a hosted service. Contributions only under [CLA.md](../CLA.md). Rules are our own text; references link to sources |
 
 ## 5. Known gaps (from the review of 17 Dec 2026)
 
