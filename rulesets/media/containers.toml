@@ -1,7 +1,8 @@
 # filia-media / Archives and compressed files
 #
-# Archives always get their own finding, so they can be investigated separately: FILia opens
-# them and checks every file inside like a file on disk (its findings say where it is, e.g.
+# Archives always get their own finding, so they can be investigated separately. With
+# --open-archives (off by default until opening runs in a sandbox) FILia opens them and checks
+# every file inside like a file on disk (its findings say where it is, e.g.
 # "in photos/a.jpg: …"), but what an archive holds is decided by the program that unpacks it.
 # Signals: container:<type>, unpack:*.
 #
@@ -17,7 +18,7 @@ ids = "FM-060..FM-069"
 id = "FM-060"
 severity = "low"
 title = "Archive or compressed file"
-description = "The file is an archive or compressed file (ZIP, 7z, tar, gzip, bzip2, xz, zstd, RAR). FILia checked the files inside and reports their findings separately; the archive itself deserves its own look, because the program that unpacks it decides what ends up on disk."
+description = "The file is an archive or compressed file (ZIP, 7z, tar, gzip, bzip2, xz, zstd, RAR). Archives deserve their own look: the program that unpacks it decides what ends up on disk, and unpackers are a favourite exploit target. FILia opens archives only with --open-archives (off by default until opening runs in a sandbox); then it checks the files inside and reports their findings separately."
 signals = ["container:zip", "container:7z", "container:tar", "container:gzip", "container:bzip2", "container:xz", "container:zstd", "container:rar"]
 
 [[rule]]

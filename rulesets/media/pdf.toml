@@ -42,7 +42,7 @@ signals = ["pdf:submit-form", "pdf:import-data"]
 id = "FM-073"
 severity = "medium"
 title = "File attached to a PDF"
-description = "The PDF carries attached files. FILia checked each of them as a file of its own (see the findings 'in attached file …'). Attachments are used to deliver programs and scripts inside an innocent-looking document."
+description = "The PDF carries attached files. With --open-archives FILia checks each of them as a file of its own (findings 'in attached file …'). Attachments are used to deliver programs and scripts inside an innocent-looking document."
 references = ["https://attack.mitre.org/techniques/T1027/006/"]
 signals = ["pdf:embedded-file"]
 

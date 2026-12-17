@@ -6,7 +6,8 @@
   walks every file through its whole length (no 8 MiB budget), opens archives, compressed files,
   PDF attachments and appended files and checks every file inside them, and finds active
   content in PDFs.
-- New category `containers` (FM-060…066): every archive gets a low finding of its own;
+- New category `containers` (FM-060…066): every archive gets a low finding of its own (FILia
+  opens archives only with `--open-archives`, off by default until it runs in a sandbox);
   encrypted members, decompression bombs, Zip Slip paths, damaged archives, nesting too deep,
   archive formats FILia cannot open yet (RAR).
 - New category `pdf` (FM-070…079): JavaScript, launch, submit and import actions, attached
