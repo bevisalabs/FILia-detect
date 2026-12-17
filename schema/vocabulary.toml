@@ -118,6 +118,11 @@ since = "0.1.2"
 description = "after the end of the image or video follows unrecognised data"
 
 [[signal]]
+id = "trailing:padding"
+since = "0.1.2"
+description = "after the end of the image or video follow more than 4 KiB of zero or 0xFF bytes (padding; no rule uses it)"
+
+[[signal]]
 id = "embedded:executable"
 since = "0.1.2"
 description = "metadata contains a program signature"
