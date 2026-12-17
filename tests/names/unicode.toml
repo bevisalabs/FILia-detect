@@ -1,0 +1,188 @@
+# Test cases for rulesets/names/unicode.toml. Format: docs/FORMAT.md.
+# Name cases set region = "name": the text is one file name. Cases with
+# region = "shell" give the commands FILia reads from a name, one per line.
+ruleset = "filia-names"
+
+[[case]]
+rule = "FN-030"
+fires = true
+region = "name"
+text = "photo\u202Egpj.exe"
+
+[[case]]
+rule = "FN-030"
+fires = true
+region = "name"
+text = "invoice\u2067fdp.scr"
+
+[[case]]
+rule = "FN-030"
+fires = false
+region = "name"
+text = "שלום עולם.txt"
+
+[[case]]
+rule = "FN-030"
+fires = false
+region = "name"
+text = "مرحبا.pdf"
+
+[[case]]
+rule = "FN-031"
+fires = true
+region = "name"
+text = "report\u200Ffinal.pdf"
+
+[[case]]
+rule = "FN-031"
+fires = false
+region = "name"
+text = "report final.pdf"
+
+[[case]]
+rule = "FN-032"
+fires = true
+region = "name"
+text = "pass\u200Bwords.txt"
+
+[[case]]
+rule = "FN-032"
+fires = true
+region = "name"
+text = "\uFEFFreadme.md"
+
+[[case]]
+rule = "FN-032"
+fires = true
+region = "name"
+text = "in\u00ADvoice.pdf"
+
+[[case]]
+rule = "FN-032"
+fires = false
+region = "name"
+text = "👨\u200D👩\u200D👧 family.jpg"
+
+[[case]]
+rule = "FN-032"
+fires = false
+region = "name"
+text = "می\u200Cخواهم.txt"
+
+[[case]]
+rule = "FN-033"
+fires = true
+signals = ["name:hidden-text"]
+
+[[case]]
+rule = "FN-034"
+fires = true
+signals = ["name:mixed-script"]
+
+[[case]]
+rule = "FN-035"
+fires = true
+signals = ["name:confusable"]
+
+[[case]]
+rule = "FN-036"
+fires = true
+signals = ["name:compat-form"]
+
+[[case]]
+rule = "FN-037"
+fires = true
+region = "name"
+text = "x＂ --exec=calc.txt"
+
+[[case]]
+rule = "FN-037"
+fires = true
+region = "name"
+text = "..／..／etc／passwd"
+
+[[case]]
+rule = "FN-037"
+fires = true
+region = "name"
+text = "docs∕invoice.pdf"
+
+[[case]]
+rule = "FN-037"
+fires = false
+region = "name"
+text = "東京タワー（夜景）.jpg"
+note = "fullwidth parentheses are common and harmless"
+
+[[case]]
+rule = "FN-037"
+fires = false
+region = "name"
+text = "\u201CBest\u201D photo.jpg"
+note = "curly quotes are left alone"
+
+[[case]]
+rule = "FN-038"
+fires = true
+region = "name"
+text = "価格¥500.pdf"
+
+[[case]]
+rule = "FN-038"
+fires = false
+region = "name"
+text = "Price 500 EUR.pdf"
+
+[[case]]
+rule = "FN-039"
+fires = true
+region = "name"
+text = "name\u001B[2Jcleared.txt"
+
+[[case]]
+rule = "FN-039"
+fires = true
+region = "name"
+text = "bell\u0007.txt"
+
+[[case]]
+rule = "FN-039"
+fires = true
+region = "name"
+text = "c1\u009Bcode.txt"
+
+[[case]]
+rule = "FN-039"
+fires = false
+region = "name"
+text = "tab\u0009separated.txt"
+note = "a tab is shown as a space, not a control sequence"
+
+[[case]]
+rule = "FN-039"
+fires = false
+region = "name"
+text = "Müller café.pdf"
+
+[[case]]
+rule = "FN-040"
+fires = true
+region = "name"
+text = "Z̵̡̢̧a̶lgo.txt"
+
+[[case]]
+rule = "FN-040"
+fires = false
+region = "name"
+text = "Vietnamese ề ộ ữ.txt"
+
+[[case]]
+rule = "FN-040"
+fires = false
+region = "name"
+text = "café.jpg"
+
+[[case]]
+rule = "FN-041"
+fires = true
+signals = ["name:invalid-utf8"]

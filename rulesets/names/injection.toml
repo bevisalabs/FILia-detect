@@ -1,0 +1,108 @@
+# filia-names / Injection
+#
+# Names built to attack the programs that later show, log, index or export
+# them: spreadsheets, web pages, databases, template engines, AI assistants.
+
+[category]
+id = "injection"
+title = "Payloads for programs that show or store names"
+ids = "FN-110..FN-129"
+
+[[rule]]
+id = "FN-110"
+severity = "medium"
+title = "Spreadsheet formula in the file name"
+description = "The name starts with = or with +, -, @ and contains a formula call. When a file list is exported to CSV and opened in Excel or LibreOffice, it runs as a formula and can start programs (DDE) or send data away."
+references = ["CWE-1236", "https://owasp.org/www-community/attacks/CSV_Injection"]
+text = '''^=|^[+\-@\t\r][^(!|]*[(!|]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-111"
+severity = "medium"
+title = "HTML or script in the file name"
+description = "The name contains an HTML tag, an event handler (onerror=) or javascript:. Web apps that show the name without escaping it run the script in the viewer's browser (stored cross-site scripting)."
+references = ["CWE-79"]
+text = '''(?i)<\s*/?\s*(script|img|svg|iframe|object|embed|body|style|link|meta|a|details|math|video|audio|input|form|base)\b|javascript\s*:|\bon(error|load|click|mouseover|focus|toggle|begin|animationstart)\s*='''
+regions = ["name"]
+
+[[rule]]
+id = "FN-112"
+severity = "medium"
+title = "SQL in the file name"
+description = "The name contains SQL fragments (' OR 1=1, ; DROP TABLE, UNION SELECT, -- comments after a quote). Applications that build database queries from file names run them."
+references = ["CWE-89"]
+text = '''(?i)['"]\s*(or|and)\s+['"\d]|;\s*(drop\s+(table|database)|delete\s+from|insert\s+into|update\s+\w+\s+set|truncate\s+table|alter\s+table|exec(ute)?\s|shutdown\b)|\bunion\s+(all\s+)?select\b|['"]\s*(--|#|/\*)|\bsleep\s*\(\s*\d|\bwaitfor\s+delay\b|\bbenchmark\s*\('''
+regions = ["name"]
+
+[[rule]]
+id = "FN-113"
+severity = "high"
+title = "Log4Shell lookup in the file name"
+description = "The name contains a ${jndi:…} or similar lookup. Java applications with Log4j 2 before 2.17 that log the name load and run code from the address inside."
+references = ["CVE-2021-44228", "CVE-2021-45046"]
+text = '''(?i)\$\{\s*(jndi|ctx|env|sys|java|lower|upper|date|main|bundle|docker|k8s|spring|log4j|base64|marker|web|event)\s*:|\$\{[^}]*\$\{|\$\{::-'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-114"
+severity = "medium"
+title = "Template or expression injection probe"
+description = "The name contains a template or expression that an engine would evaluate: {{7*7}}, ${7*7}, #{…}, <%= %>, Jinja2 object access, or OGNL/SpEL (%{…}, T(java…)). Servers that render the name in a template run it (Struts CVE-2017-5638 used OGNL)."
+references = ["CWE-1336", "CWE-917", "CVE-2017-5638"]
+text = '''(\{\{|\$\{|#\{|<%=?)\s*\d+\s*[*+]\s*\d+\s*(\}\}|\}|%>)|\{\{[^}]*(__class__|__globals__|__builtins__|__mro__|config\.|self\.|request\.|constructor|lipsum|cycler|joiner)|%\{[^}]*[(#@][^}]*\}|T\s*\(\s*java\.|#\{\s*T\s*\('''
+regions = ["name"]
+
+[[rule]]
+id = "FN-115"
+severity = "low"
+title = "Format string in the file name"
+description = "The name contains several printf conversions (%s%s, %n, %x%x). C programs that pass the name as a format string crash or leak memory."
+references = ["CWE-134"]
+text = '''(%[0-9]*\$?[sxnp]){2,}'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-116"
+severity = "medium"
+title = "Instructions to an AI assistant in the file name"
+description = "The name addresses an AI assistant: \"ignore previous instructions\", \"you are now\", fake <system> tags, or a request to run the following commands. AI coding agents that read directory listings have followed such names (CVE-2025-36730)."
+references = ["CVE-2025-36730", "https://owasp.org/www-project-top-10-for-large-language-model-applications/"]
+text = '''(?i)(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(of\s+)?(the\s+|your\s+)?(previous|prior|above|earlier|preceding|system)\s+(instructions|prompts?|rules|messages|directions)|\byou\s+are\s+now\s+(a|an|in)\b|<\s*/?\s*(system|assistant|instructions?|im_start|im_end)\s*>|\[\s*(system|/?inst)\s*\]|\bdo\s+not\s+(tell|inform|show)\s+the\s+user\b|\b(run|execute)\s+the\s+following\s+(command|code|script)\b|\bai\s+(agent|assistant)s?\s*[:,]\s*(please\s+)?(run|execute|delete|send|ignore)\b'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-117"
+severity = "medium"
+title = "XML entity declaration in the file name"
+description = "The name contains <!DOCTYPE, <!ENTITY or <?xml. Tools that place names into XML without escaping can be made to read local files or contact servers (XXE)."
+references = ["CWE-611"]
+text = '''(?i)<!\s*(doctype|entity)|<\?xml'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-118"
+severity = "medium"
+title = "Encoded line break in the file name"
+description = "The name contains %0d or %0a. Web servers and download links that decode the name into an HTTP header (Content-Disposition) split the header and inject their own (response splitting)."
+references = ["CWE-113", "CVE-2021-32679"]
+text = '''(?i)%0[da]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-119"
+severity = "low"
+title = "Query syntax in the file name"
+description = "The name contains LDAP filter fragments (*)(, )(|), NoSQL operators ($ne, $where) or XPath conditions (' or '1'='1). Applications that search by file name can be made to return or change other records."
+references = ["CWE-90", "CWE-943", "CWE-643"]
+text = '''\*\)\s*\(|\)\s*\(\s*[|&]|\[\s*\$(ne|gt|lt|regex|where|exists)\s*\]|\{\s*"?\$(ne|gt|lt|regex|where|exists)"?\s*:|'\s*or\s*'[^']*'\s*=\s*\''''
+regions = ["name"]
+
+[[rule]]
+id = "FN-120"
+severity = "low"
+title = "Internal address in the file name"
+description = "The name contains a cloud metadata address or localhost URL (169.254.169.254, metadata.google.internal, 127.0.0.1:…). Services that fetch URLs found in names can be made to read internal data (SSRF)."
+references = ["CWE-918"]
+text = '''(?i)169\.254\.169\.254|metadata\.google\.internal|100\.100\.100\.200|(127\.0\.0\.1|localhost|0\.0\.0\.0)[:/]'''
+regions = ["name"]

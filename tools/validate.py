@@ -6,8 +6,8 @@
 Checks the structure (required keys, id ranges, unique ids, versions), that
 every signal, region and type is in schema/vocabulary.toml and known to the
 FILia version the ruleset requires, that every rule has test cases, and runs
-the cases. Python's `re` stands in for Rust's `regex` here, so the run is a
-close approximation; FILia's own tests (and `filia rules --test`) run the same
+the cases. Python's `re` (on text, as FILia's byte expressions match UTF-8
+text) stands in for Rust's `regex` here, so the run is a close approximation; FILia's own tests (and `filia rules --test`) run the same
 cases with the real engine.
 
 Needs Python 3.11 or newer, nothing else.
@@ -63,7 +63,7 @@ def vocabulary() -> dict[str, dict[str, str]]:
 
 def compile_text(where: str, pattern: str):
     try:
-        return re.compile(pattern.encode())
+        return re.compile(pattern)
     except re.error as e:
         warnings.append(f"{where}: Python cannot compile the expression ({e}); only FILia's tests check it")
         return None
@@ -175,7 +175,7 @@ def fires(rule: dict, case: dict) -> bool | None:
         region = case.get("region", "metadata")
         if region not in rule.get("regions", DEFAULT_REGIONS):
             return False
-        return rule["_re"].search(case["text"].encode()) is not None
+        return rule["_re"].search(case["text"]) is not None
     return True
 
 

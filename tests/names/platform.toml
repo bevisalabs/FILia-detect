@@ -1,0 +1,221 @@
+# Test cases for rulesets/names/platform.toml. Format: docs/FORMAT.md.
+# Name cases set region = "name": the text is one file name. Cases with
+# region = "shell" give the commands FILia reads from a name, one per line.
+ruleset = "filia-names"
+
+[[case]]
+rule = "FN-070"
+fires = true
+region = "name"
+text = "CON.txt"
+
+[[case]]
+rule = "FN-070"
+fires = true
+region = "name"
+text = "nul"
+
+[[case]]
+rule = "FN-070"
+fires = true
+region = "name"
+text = "COM¹.log"
+
+[[case]]
+rule = "FN-070"
+fires = true
+region = "name"
+text = "lpt1"
+
+[[case]]
+rule = "FN-070"
+fires = false
+region = "name"
+text = "console.log"
+
+[[case]]
+rule = "FN-070"
+fires = false
+region = "name"
+text = "auxiliary.pdf"
+
+[[case]]
+rule = "FN-070"
+fires = false
+region = "name"
+text = "COM10 notes.txt"
+
+[[case]]
+rule = "FN-071"
+fires = true
+region = "name"
+text = "file.txt::$DATA"
+
+[[case]]
+rule = "FN-071"
+fires = true
+region = "name"
+text = ".git::$INDEX_ALLOCATION"
+
+[[case]]
+rule = "FN-071"
+fires = false
+region = "name"
+text = "Meeting 10:30.txt"
+
+[[case]]
+rule = "FN-071"
+fires = false
+region = "name"
+text = "cost $data.txt"
+
+[[case]]
+rule = "FN-072"
+fires = true
+region = "name"
+text = ".GIT"
+
+[[case]]
+rule = "FN-072"
+fires = true
+region = "name"
+text = "git~1"
+
+[[case]]
+rule = "FN-072"
+fires = true
+region = "name"
+text = ".git. "
+
+[[case]]
+rule = "FN-072"
+fires = true
+region = "name"
+text = ".Git"
+
+[[case]]
+rule = "FN-072"
+fires = false
+region = "name"
+text = ".git"
+note = "the gitdir link file of worktrees and submodules"
+
+[[case]]
+rule = "FN-072"
+fires = false
+region = "name"
+text = ".gitignore"
+
+[[case]]
+rule = "FN-072"
+fires = false
+region = "name"
+text = "git notes.txt"
+
+[[case]]
+rule = "FN-073"
+fires = true
+region = "name"
+text = "..\\..\\Startup\\x.bat"
+
+[[case]]
+rule = "FN-073"
+fires = true
+region = "name"
+text = "a\\..\\b"
+
+[[case]]
+rule = "FN-073"
+fires = false
+region = "name"
+text = "..hidden"
+
+[[case]]
+rule = "FN-073"
+fires = false
+region = "name"
+text = "notes...txt"
+
+[[case]]
+rule = "FN-074"
+fires = true
+region = "name"
+text = "a\\b.txt"
+
+[[case]]
+rule = "FN-074"
+fires = false
+region = "name"
+text = "a-b.txt"
+
+[[case]]
+rule = "FN-075"
+fires = true
+region = "name"
+text = "%2e%2e%2fetc%2fpasswd"
+
+[[case]]
+rule = "FN-075"
+fires = true
+region = "name"
+text = "..%2fsecret"
+
+[[case]]
+rule = "FN-075"
+fires = true
+region = "name"
+text = "%252e%252e%252fx"
+
+[[case]]
+rule = "FN-075"
+fires = false
+region = "name"
+text = "100%25 done.txt"
+
+[[case]]
+rule = "FN-075"
+fires = false
+region = "name"
+text = "sale 20%2f off.txt"
+
+[[case]]
+rule = "FN-076"
+fires = true
+region = "name"
+text = "\\\\attacker.invalid\\share\\x.png"
+
+[[case]]
+rule = "FN-076"
+fires = true
+region = "name"
+text = "\\\\?\\C:\\x"
+
+[[case]]
+rule = "FN-076"
+fires = false
+region = "name"
+text = "share notes.txt"
+
+[[case]]
+rule = "FN-077"
+fires = true
+region = "name"
+text = "autorun.inf"
+
+[[case]]
+rule = "FN-077"
+fires = true
+region = "name"
+text = "Folder.htt"
+
+[[case]]
+rule = "FN-077"
+fires = false
+region = "name"
+text = "autorun notes.txt"
+
+[[case]]
+rule = "FN-077"
+fires = false
+region = "name"
+text = "desktop.ini"

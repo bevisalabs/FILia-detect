@@ -1,0 +1,184 @@
+# Test cases for rulesets/names/tools.toml. Format: docs/FORMAT.md.
+# Name cases set region = "name": the text is one file name. Cases with
+# region = "shell" give the commands FILia reads from a name, one per line.
+ruleset = "filia-names"
+
+[[case]]
+rule = "FN-090"
+fires = true
+region = "name"
+text = "|id.jpg"
+
+[[case]]
+rule = "FN-090"
+fires = true
+region = "name"
+text = " | touch x"
+
+[[case]]
+rule = "FN-090"
+fires = false
+region = "name"
+text = "photo | best of.jpg"
+
+[[case]]
+rule = "FN-090"
+fires = false
+region = "name"
+text = "photo.jpg"
+
+[[case]]
+rule = "FN-091"
+fires = true
+region = "name"
+text = "%pipe%id"
+
+[[case]]
+rule = "FN-091"
+fires = true
+region = "name"
+text = "%|touch x"
+
+[[case]]
+rule = "FN-091"
+fires = false
+region = "name"
+text = "100% pipe report.pdf"
+
+[[case]]
+rule = "FN-092"
+fires = true
+region = "name"
+text = "msl:exploit.svg"
+
+[[case]]
+rule = "FN-092"
+fires = true
+region = "name"
+text = "ephemeral:/etc/passwd"
+
+[[case]]
+rule = "FN-092"
+fires = true
+region = "name"
+text = "label:@/etc/passwd"
+
+[[case]]
+rule = "FN-092"
+fires = true
+region = "name"
+text = "text:@~/.ssh/id_rsa"
+
+[[case]]
+rule = "FN-092"
+fires = false
+region = "name"
+text = "text notes.txt"
+
+[[case]]
+rule = "FN-092"
+fires = false
+region = "name"
+text = "label-printer.pdf"
+
+[[case]]
+rule = "FN-092"
+fires = false
+region = "name"
+text = "pdf-guide.pdf"
+
+[[case]]
+rule = "FN-093"
+fires = true
+region = "name"
+text = "file:///etc/passwd"
+
+[[case]]
+rule = "FN-093"
+fires = true
+region = "name"
+text = "ms-msdt:/id PCWDiagnostic"
+
+[[case]]
+rule = "FN-093"
+fires = true
+region = "name"
+text = "search-ms:query=x"
+
+[[case]]
+rule = "FN-093"
+fires = true
+region = "name"
+text = "concat:a.mp4|/etc/passwd"
+
+[[case]]
+rule = "FN-093"
+fires = true
+region = "name"
+text = "phar://x.jpg"
+
+[[case]]
+rule = "FN-093"
+fires = false
+region = "name"
+text = "data sheet.pdf"
+
+[[case]]
+rule = "FN-093"
+fires = false
+region = "name"
+text = "file list.txt"
+
+[[case]]
+rule = "FN-093"
+fires = false
+region = "name"
+text = "https links.txt"
+
+[[case]]
+rule = "FN-094"
+fires = true
+region = "name"
+text = "a\u000Ab.gz"
+
+[[case]]
+rule = "FN-094"
+fires = true
+region = "name"
+text = "sub\u000D"
+
+[[case]]
+rule = "FN-094"
+fires = true
+region = "name"
+text = "line\u2028sep.txt"
+
+[[case]]
+rule = "FN-094"
+fires = false
+region = "name"
+text = "one line.txt"
+
+[[case]]
+rule = "FN-095"
+fires = true
+region = "name"
+text = "\"&CreateObject(\"WScript.Shell\").Run(\"calc\")&\".msi"
+
+[[case]]
+rule = "FN-095"
+fires = true
+region = "name"
+text = "x\" & y.exe"
+
+[[case]]
+rule = "FN-095"
+fires = false
+region = "name"
+text = "setup & tools.exe"
+
+[[case]]
+rule = "FN-095"
+fires = false
+region = "name"
+text = "Execute plan.pdf"

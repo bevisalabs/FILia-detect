@@ -1,0 +1,80 @@
+# filia-names / Extensions
+#
+# Names that hide what kind of file they are.
+
+[category]
+id = "extensions"
+title = "Fake and hidden extensions"
+ids = "FN-050..FN-069"
+
+[[rule]]
+id = "FN-050"
+severity = "high"
+title = "Double extension: a document name that is a program"
+description = "The name ends like a document, photo or archive followed by a program or script extension (invoice.pdf.exe). Windows hides known extensions by default, so the user sees invoice.pdf."
+references = ["ATT&CK T1036.007"]
+text = '''(?i)\.(pdf|docx?|docm|xlsx?|xlsm|pptx?|odt|ods|odp|rtf|txt|csv|jpe?g|png|gif|bmp|webp|heic|tiff?|mp3|mp4|m4a|mov|avi|mkv|wav|zip|rar|7z|html?)\s*\.(exe|scr|pif|com|bat|cmd|vbs|vbe|js|jse|wsf|wsh|hta|lnk|msi|msp|ps1|psm1|cpl|jar|reg|scf|url|chm|inf|appref-ms|application|gadget|iso|img|vhdx?|library-ms|settingcontent-ms|searchconnector-ms|sh|desktop|command|app|appimage|apk)$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-051"
+severity = "high"
+title = "Padding hides the real extension"
+description = "Many spaces, underscores or invisible spaces separate a harmless-looking extension from the real one (report.pdf<60 spaces>.exe). Explorer and mail clients cut the name before the real extension."
+references = ["ATT&CK T1036.006"]
+text = '''(?i)\.[a-z0-9]{2,5}[\s_\u00A0\u2000-\u200B\u202F\u205F\u3000\u2800]{3,}\.[a-z0-9-]{2,24}$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-052"
+severity = "high"
+title = "Space before or after the extension"
+description = "The name ends with an extension followed by spaces (doc.pdf ), or has a space before the last extension (doc.pdf .cmd). WinRAR before 6.23 opened the hidden script when the user opened the document (CVE-2023-38831); other tools trim the space and open the wrong file."
+references = ["CVE-2023-38831", "ATT&CK T1036.006"]
+text = '''(?i)\.[a-z0-9]{2,5} +(\.[a-z0-9]{2,5})?$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-053"
+severity = "low"
+title = "The file name ends with a dot or starts or ends with a space"
+description = "Windows removes trailing dots and spaces, and many tools trim spaces, so the name a tool works with differs from the real one. Used to bypass extension checks (evil.exe.)."
+references = ["CWE-41"]
+text = '''\.$|^\s|\s$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-054"
+severity = "low"
+title = "A file type Windows acts on when a folder is opened"
+description = "Shortcut and link types (.library-ms, .searchConnector-ms, .scf, .url, .lnk) can make Windows Explorer contact a server as soon as the folder is browsed, leaking the user's NTLM password hash."
+references = ["CVE-2025-24054", "CVE-2024-21412"]
+text = '''(?i)\.(library-ms|searchconnector-ms|scf|url|lnk)$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-055"
+severity = "medium"
+title = "Ransom note"
+description = "The name matches the notes ransomware leaves in every folder after encrypting files (HOW_TO_DECRYPT.txt, README_RESTORE_FILES.html)."
+references = ["ATT&CK T1486", "https://github.com/MISP/misp-galaxy/blob/main/clusters/ransomware.json"]
+text = '''(?i)^[^/]*(how[\s_-]*to[\s_-]*(decrypt|restore|recover|unlock|back[\s_-]*files)|(decrypt|restore|recover|unlock)[\s_-]*(my[\s_-]*|your[\s_-]*|all[\s_-]*)?files|_?readme[\s_-]*(to[\s_-]*)?(decrypt|unlock|restore)|ransom[\s_-]*note|!!!.*(decrypt|encrypted)|files[\s_-]*encrypted)[^/]*\.(txt|html?|hta|rtf|url|png|jpe?g|bmp)$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-056"
+severity = "medium"
+title = "Encrypted by ransomware"
+description = "A normal file name with a ransomware extension appended (photo.jpg.lockbit, report.docx.id-1E857D00.[mail].dharma). These files were most likely encrypted by ransomware."
+references = ["ATT&CK T1486", "https://github.com/MISP/misp-galaxy/blob/main/clusters/ransomware.json"]
+text = '''(?i)\.(jpe?g|png|gif|heic|tiff?|raw|cr2|nef|docx?|xlsx?|pptx?|pdf|txt|csv|odt|ods|mp3|mp4|mov|avi|zip|rar|7z|sql|db|bak|psd|dwg)\.(locked|encrypted|crypted|crypt|enc[a-z]*|lockbit|lockbit3|conti|ryuk|wncry|wnry|wcry|locky|zepto|odin|cerber3?|crysis|dharma|phobos|makop|djvu[a-z]?|gero|kraken|akira|alphv|royal|hive|basta|clop|ransom|pay2key|crab|gandcrab|sodinokibi|revil|blackcat|babuk|ragnar|maze|egregor|netwalker|medusa|rhysida|8base|cactus|qilin|mallox|stop|nood|kook|xorist|globe|jigsaw|teslacrypt|cryptolocker|ecc|ezz|exx|xyz|zzz|aaa|abc|micro|vvv|ccc|ttt)$|\.id[-\[][0-9A-Fa-f]{8}[^/]*\.[a-z0-9]{3,10}$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-057"
+severity = "low"
+title = "Very long file name"
+description = "The name is longer than 200 characters. Long names push the real extension out of view in dialogs and break tools with path length limits (Windows MAX_PATH)."
+references = ["ATT&CK T1036"]
+text = '''^.{200,}$'''
+regions = ["name"]

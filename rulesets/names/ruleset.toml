@@ -1,0 +1,19 @@
+# filia-names: tricks in file names.
+#
+# FILia checks the name of every file it scans with --inspect (photos and
+# videos also by content, other files by name only). FILia reads each name
+# like bash would (brush-parser) and checks its Unicode, and passes the facts
+# to these rules as `name:*` signals and as `name` regions:
+#
+#   "file name"                          the name itself
+#   "file name, read as shell commands"  one line per command bash would run
+#   "file name, normalised"              NFKC form without invisible characters
+#
+# Raise `version` with every change to a rule (YYYY.MM.N).
+
+[ruleset]
+name = "filia-names"
+version = "2026.12.1"
+description = "Shell commands, option injection, Unicode tricks, fake extensions, platform quirks, tool exploits and injection payloads in file names"
+id_prefix = "FN"
+min_filia = "0.1.3"
