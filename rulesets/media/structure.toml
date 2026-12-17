@@ -42,7 +42,7 @@ signals = ["truncated"]
 
 [[rule]]
 id = "FM-024"
-severity = "info"
+severity = "medium"
 title = "Inspection stopped early"
 description = "The check of this file (with everything inside it) stopped at one of FILia's guards, and the rest of the file was not checked. The detail says which: the time limit per file (check it again with a longer --time-limit, or 0 for none), the temporary disk space for unpacked data (--temp-limit), or one structure that needed more memory at once than FILia allows (64 MiB; such a file is unusual in itself and worth a look)."
 signals = ["limit"]

@@ -62,6 +62,6 @@ signals = ["unpack:depth"]
 [[rule]]
 id = "FM-066"
 severity = "medium"
-title = "Archive format not opened"
-description = "FILia cannot open this archive format yet (RAR), so the files inside were not checked. Unpack it in a safe place and check the files, or wait for a FILia version that opens it."
-signals = ["unpack:unsupported"]
+title = "Archive or PDF not fully checked"
+description = "FILia did not open part of this file, so what is inside was not checked: an archive while opening archives is off (turn it on with --open-archives), an archive format it cannot open yet (RAR), or a PDF that is too large to parse safely or hides objects behind a filter FILia did not decode. Padding a PDF or packing its objects this way is also a way to hide active content from scanners. Check the file in a safe place."
+signals = ["unpack:unsupported", "unpack:closed", "pdf:uninspected"]

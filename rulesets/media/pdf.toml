@@ -78,9 +78,9 @@ signals = ["pdf:open-action"]
 
 [[rule]]
 id = "FM-078"
-severity = "info"
+severity = "medium"
 title = "Encrypted PDF"
-description = "The PDF is encrypted. Many are encrypted only to restrict printing or copying, but encrypted streams can hide content from checks."
+description = "The PDF is encrypted. Many are encrypted only to restrict printing or copying, but its strings and streams, object streams too, could not be read, so active content inside them was not checked. Rated medium because the check is incomplete, not because encryption is bad."
 signals = ["pdf:encrypted"]
 
 [[rule]]

@@ -367,6 +367,21 @@ since = "0.1.5"
 description = "a PDF cannot be parsed; only the keyword scan of the whole file and its streams was done"
 
 [[signal]]
+id = "unpack:closed"
+since = "0.1.5"
+description = "an archive or compressed file was not opened because opening is turned off (--open-archives); the files inside were not checked"
+
+[[signal]]
+id = "unpack:opened"
+since = "0.1.5"
+description = "an archive or compressed file was opened and the files inside were checked (the detail says how many)"
+
+[[signal]]
+id = "pdf:uninspected"
+since = "0.1.5"
+description = "parts of a PDF were not checked: the file or its unpacked streams are too large for the parser, or a stream uses a filter FILia did not decode; the keyword scan of the whole file and its zlib streams was still done"
+
+[[signal]]
 id = "yara:match"
 since = "0.1.5"
 description = "a rule of a YARA rule set the user installed with `filia models` matched (FILia built with the yara feature); the detail names the rule and the set"

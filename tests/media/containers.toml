@@ -61,5 +61,18 @@ signals = ["container:rar", "unpack:unsupported"]
 
 [[case]]
 rule = "FM-066"
+fires = true
+type = "pdf"
+signals = ["pdf:uninspected", "pdf:javascript"]
+
+[[case]]
+rule = "FM-066"
+fires = true
+type = "zip"
+signals = ["container:zip", "unpack:closed"]
+note = "opening archives is off: the files inside were not checked"
+
+[[case]]
+rule = "FM-066"
 fires = false
-signals = ["container:zip"]
+signals = ["container:zip", "unpack:opened"]

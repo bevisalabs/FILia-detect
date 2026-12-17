@@ -10,6 +10,10 @@
   opens archives only with `--open-archives`, off by default until it runs in a sandbox);
   encrypted members, decompression bombs, Zip Slip paths, damaged archives, nesting too deep,
   archive formats FILia cannot open yet (RAR).
+- FM-066 (medium) covers everything that was not opened: archives while opening is off
+  (`unpack:closed`), RAR, and PDFs not fully checked (`pdf:uninspected`). `unpack:opened` says
+  that an archive was opened. FM-024 (a check stopped at a guard) and FM-078 (encrypted PDF)
+  are medium, so `--fail-on medium` catches every incomplete check.
 - New category `pdf` (FM-070…079): JavaScript, launch, submit and import actions, attached
   files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions,
   encryption, broken structure.
