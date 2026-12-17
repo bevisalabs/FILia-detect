@@ -1,0 +1,111 @@
+# filia-names / Unicode
+#
+# Characters that make a name look different from what it is.
+
+[category]
+id = "unicode"
+title = "Unicode tricks"
+ids = "FN-030..FN-049"
+
+[[rule]]
+id = "FN-030"
+severity = "high"
+title = "Text direction override in the file name"
+description = "The name contains a Unicode direction override (U+202A-202E, U+2066-2069). It reverses how the rest of the name is shown, so photo[U+202E]gpj.exe appears as photoexe.jpg. Used to disguise programs as documents."
+references = ["ATT&CK T1036.002", "CVE-2021-42574"]
+text = '''[\u202A-\u202E\u2066-\u2069]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-031"
+severity = "low"
+title = "Direction mark in the file name"
+description = "The name contains a left-to-right or right-to-left mark (U+200E, U+200F, U+061C). Normal in some Hebrew or Arabic names, but it can also reorder what is shown."
+references = ["ATT&CK T1036.002"]
+text = '''[\u200E\u200F\u061C]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-032"
+severity = "medium"
+title = "Invisible characters in the file name"
+description = "The name contains characters that take no space: zero-width space, word joiner, soft hyphen, byte order mark, Hangul fillers and others. Two names that look the same can differ, and filters that look for a word miss it."
+references = ["CWE-1007"]
+text = '''[\u200B\u2060-\u2064\uFEFF\u00AD\u034F\u180E\u115F\u1160\u3164\uFFA0\u17B4\u17B5]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-033"
+severity = "high"
+title = "Hidden text in invisible tag characters"
+description = "The name contains Unicode tag characters (U+E0000-E007F). They are invisible, but programs and AI assistants that read the name see hidden ASCII text, for example instructions. The detail shows the hidden text."
+references = ["https://embracethered.com/blog/posts/2024/hiding-and-finding-text-with-unicode-tags/"]
+signals = ["name:hidden-text"]
+
+[[rule]]
+id = "FN-034"
+severity = "medium"
+title = "A word mixes alphabets"
+description = "A word of the name mixes letters from different alphabets, like a Cyrillic а in pаypal. The word looks normal but is a different name, a common way to imitate trusted files."
+references = ["ATT&CK T1036", "CWE-1007", "https://www.unicode.org/reports/tr39/"]
+signals = ["name:mixed-script"]
+
+[[rule]]
+id = "FN-035"
+severity = "medium"
+title = "The file name imitates a plain name"
+description = "The name looks like a plain ASCII name (shown in the detail) but uses look-alike characters from other alphabets or forms."
+references = ["ATT&CK T1036", "https://www.unicode.org/reports/tr39/#Confusable_Detection"]
+signals = ["name:confusable"]
+
+[[rule]]
+id = "FN-036"
+severity = "info"
+title = "The file name changes under Unicode normalisation"
+description = "The name contains compatibility characters (fullwidth letters, ligatures, superscripts). Windows' best-fit conversion and many web backends turn them into other characters, so the name a tool works with is not the one shown. Common in East Asian names; dangerous when it produces quotes, slashes or dashes (see FN-037)."
+references = ["https://worst.fit/", "CWE-176"]
+signals = ["name:compat-form"]
+
+[[rule]]
+id = "FN-037"
+severity = "high"
+title = "Characters that become quotes, slashes or shell characters"
+description = "The name contains fullwidth or look-alike forms of \" ' \\ / | < > * ? : ; & $ or `. Windows' best-fit conversion (WorstFit) turns them into the real characters, which leads to option injection and path traversal in programs that pass the name on."
+references = ["https://worst.fit/", "CVE-2024-4577", "CVE-2024-49026"]
+text = '''[\uFF02\uFF07\uFF3C\uFF0F\uFF5C\uFF1C\uFF1E\uFF0A\uFF1F\uFF1A\uFF1B\uFF06\uFF04\uFF40\u02BA\u02DD\u2215\u2044\u29F5\u29F8\u29F9\u2216]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-038"
+severity = "low"
+title = "Yen or won sign in the file name"
+description = "On Japanese and Korean Windows systems ¥ and ₩ are the path separator \\, and best-fit conversion turns them into it. Usually harmless (prices), but a name can turn into a path."
+references = ["https://worst.fit/"]
+text = '''[\u00A5\u20A9]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-039"
+severity = "high"
+title = "Control characters in the file name"
+description = "The name contains control characters such as ESC. Printed in a terminal (ls, find, logs), they can move the cursor, hide text, change the window title, write to the clipboard or create fake links."
+references = ["CWE-150", "https://dgl.cx/2023/09/ansi-terminal-security"]
+text = '''[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\u0080-\u009F]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-040"
+severity = "medium"
+title = "Stacked accents (Zalgo text)"
+description = "Four or more combining marks follow each other. They make the name overflow its line in listings and hide the characters around it."
+references = ["CWE-1007"]
+text = '''[\u0300-\u036F\u0483-\u0489\u1AB0-\u1AFF\u1DC0-\u1DFF\u20D0-\u20FF\uFE20-\uFE2F]{4,}'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-041"
+severity = "medium"
+title = "The file name is not valid UTF-8"
+description = "The name holds bytes that are no valid text. Programs show or convert it differently (as ?, as Latin-1, or not at all), so the same file can look like different names."
+references = ["CWE-176"]
+signals = ["name:invalid-utf8"]

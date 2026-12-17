@@ -1,0 +1,220 @@
+# Test cases for rulesets/names/extensions.toml. Format: docs/FORMAT.md.
+# Name cases set region = "name": the text is one file name. Cases with
+# region = "shell" give the commands FILia reads from a name, one per line.
+ruleset = "filia-names"
+
+[[case]]
+rule = "FN-050"
+fires = true
+region = "name"
+text = "invoice.pdf.exe"
+
+[[case]]
+rule = "FN-050"
+fires = true
+region = "name"
+text = "IMG_0042.JPG.scr"
+
+[[case]]
+rule = "FN-050"
+fires = true
+region = "name"
+text = "doc.pdf .cmd"
+
+[[case]]
+rule = "FN-050"
+fires = true
+region = "name"
+text = "song.mp3.lnk"
+
+[[case]]
+rule = "FN-050"
+fires = false
+region = "name"
+text = "backup.tar.gz"
+
+[[case]]
+rule = "FN-050"
+fires = false
+region = "name"
+text = "photos.zip"
+
+[[case]]
+rule = "FN-050"
+fires = false
+region = "name"
+text = "setup.exe"
+
+[[case]]
+rule = "FN-050"
+fires = false
+region = "name"
+text = "report.v2.pdf"
+
+[[case]]
+rule = "FN-051"
+fires = true
+region = "name"
+text = "report.pdf                                        .exe"
+
+[[case]]
+rule = "FN-051"
+fires = true
+region = "name"
+text = "photo.jpg________.scr"
+
+[[case]]
+rule = "FN-051"
+fires = false
+region = "name"
+text = "my   holiday   photos.jpg"
+
+[[case]]
+rule = "FN-051"
+fires = false
+region = "name"
+text = "a.b.c.d.txt"
+
+[[case]]
+rule = "FN-052"
+fires = true
+region = "name"
+text = "doc.pdf "
+
+[[case]]
+rule = "FN-052"
+fires = true
+region = "name"
+text = "doc.pdf .cmd"
+
+[[case]]
+rule = "FN-052"
+fires = false
+region = "name"
+text = "doc.pdf"
+
+[[case]]
+rule = "FN-052"
+fires = false
+region = "name"
+text = "Vol. 2 notes.txt"
+
+[[case]]
+rule = "FN-053"
+fires = true
+region = "name"
+text = "evil.exe."
+
+[[case]]
+rule = "FN-053"
+fires = true
+region = "name"
+text = " leading space.txt"
+
+[[case]]
+rule = "FN-053"
+fires = false
+region = "name"
+text = "normal.txt"
+
+[[case]]
+rule = "FN-054"
+fires = true
+region = "name"
+text = "Invoice.library-ms"
+
+[[case]]
+rule = "FN-054"
+fires = true
+region = "name"
+text = "click me.url"
+
+[[case]]
+rule = "FN-054"
+fires = false
+region = "name"
+text = "library-ms notes.txt"
+
+[[case]]
+rule = "FN-055"
+fires = true
+region = "name"
+text = "HOW_TO_DECRYPT_FILES.txt"
+
+[[case]]
+rule = "FN-055"
+fires = true
+region = "name"
+text = "_readme_to_decrypt.html"
+
+[[case]]
+rule = "FN-055"
+fires = true
+region = "name"
+text = "RESTORE-MY-FILES.TXT"
+
+[[case]]
+rule = "FN-055"
+fires = false
+region = "name"
+text = "README.md"
+
+[[case]]
+rule = "FN-055"
+fires = false
+region = "name"
+text = "How to restore a backup.pdf"
+
+[[case]]
+rule = "FN-055"
+fires = false
+region = "name"
+text = "recover photos guide.mp4"
+
+[[case]]
+rule = "FN-056"
+fires = true
+region = "name"
+text = "holiday.jpg.lockbit"
+
+[[case]]
+rule = "FN-056"
+fires = true
+region = "name"
+text = "report.docx.id-1E857D00.[back@mail.invalid].dharma"
+
+[[case]]
+rule = "FN-056"
+fires = true
+region = "name"
+text = "data.xlsx.encrypted"
+
+[[case]]
+rule = "FN-056"
+fires = false
+region = "name"
+text = "photo.jpg"
+
+[[case]]
+rule = "FN-056"
+fires = false
+region = "name"
+text = "archive.tar.gz"
+
+[[case]]
+rule = "FN-056"
+fires = false
+region = "name"
+text = "book.djvu"
+
+[[case]]
+rule = "FN-057"
+fires = true
+region = "name"
+text = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.txt"
+
+[[case]]
+rule = "FN-057"
+fires = false
+region = "name"
+text = "A reasonably long but normal file name for the quarterly report 2024.pdf"

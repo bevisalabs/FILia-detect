@@ -162,6 +162,68 @@ id = "samsung-trailer"
 since = "0.1.2"
 description = "a Samsung SEFT trailer follows the JPEG (legitimate)"
 
+# --- signals about the file name (any file, also outside photos and videos) ---
+
+[[signal]]
+id = "name:shell-substitution"
+since = "0.1.3"
+description = "bash would run a command inside the file name ($(…), backticks, <(…)); the detail names it"
+
+[[signal]]
+id = "name:shell-chain"
+since = "0.1.3"
+description = "bash would split the file name into several commands (;, &&, ||, a line break)"
+
+[[signal]]
+id = "name:shell-pipe"
+since = "0.1.3"
+description = "bash would pipe one command of the file name into another"
+
+[[signal]]
+id = "name:shell-background"
+since = "0.1.3"
+description = "the file name holds a single & that bash reads as two commands, like \"Tom & Jerry\""
+
+[[signal]]
+id = "name:shell-redirect"
+since = "0.1.3"
+description = "bash would redirect input or output (>, >>, <) when reading the file name"
+
+[[signal]]
+id = "name:shell-expansion"
+since = "0.1.3"
+description = "bash would replace part of the file name ($VAR, ${…}, $((…)))"
+
+[[signal]]
+id = "name:shell-ansi-c"
+since = "0.1.3"
+description = "the file name holds $'…' text that bash decodes; the detail shows the decoded text"
+
+[[signal]]
+id = "name:hidden-text"
+since = "0.1.3"
+description = "invisible Unicode tag characters in the file name spell hidden text; the detail shows it"
+
+[[signal]]
+id = "name:mixed-script"
+since = "0.1.3"
+description = "a word of the file name mixes alphabets, like a Cyrillic а in a Latin word"
+
+[[signal]]
+id = "name:confusable"
+since = "0.1.3"
+description = "the file name looks like a plain ASCII name but uses other characters"
+
+[[signal]]
+id = "name:compat-form"
+since = "0.1.3"
+description = "Unicode compatibility mapping (NFKC, Windows best-fit) changes the file name"
+
+[[signal]]
+id = "name:invalid-utf8"
+since = "0.1.3"
+description = "the file name is not valid UTF-8"
+
 # --- regions: where `text` rules search ---------------------------------------
 
 [[region]]
@@ -182,7 +244,12 @@ description = "the first MiB of a file whose content is a risky format (see the 
 [[region]]
 id = "name"
 since = "0.1.2"
-description = "the file name"
+description = "the file name, and its normalised form (NFKC without invisible characters) when that differs"
+
+[[region]]
+id = "shell"
+since = "0.1.3"
+description = "the file name read as shell commands (bash): one line per command, including commands inside $(…) and backticks"
 
 # --- types: detected content formats, for `types = [...]` ---------------------
 

@@ -6,8 +6,9 @@ the rules look at.
 
 ## How FILia checks a file
 
-1. **Scope:** by default only files with a photo or video extension (`jpg`, `heic`, `png`,
-   `mp4`, `mov`, `mkv`, …); `filia inspect --all-files` checks every file.
+1. **Scope:** the **name** of every file (since FILia 0.1.3); the **content** by default only of
+   files with a photo or video extension (`jpg`, `heic`, `png`, `mp4`, `mov`, `mkv`, …);
+   `filia inspect --all-files` checks the content of every file.
 2. **Built-in format checks** read the file without decoding pixels (at most 8 MiB per file)
    and produce:
    - **signals**: facts such as "the content is DjVu, the name says .jpg" or "data after the
@@ -77,10 +78,25 @@ A rule needs `signals`, `text`, or both:
   applied to bytes (size limit 1 MiB per compiled expression). Use `'''…'''` literal strings so
   backslashes stay as written. The first match is reported with some context.
 - **both:** fires only if a signal is present *and* the text matches.
-- **`regions`** (for `text`): `metadata`, `trailing`, `content`, `name`. Default: `metadata`,
+- **`regions`** (for `text`): `metadata`, `trailing`, `content`, `name`, `shell`. Default: `metadata`,
   `trailing`, `content`. Compressed image and video data is never searched: it is nearly
   random, and short patterns would match by chance in large files.
 - **`types`**: the rule applies only to files whose *content* was detected as one of these.
+
+### File name facts (FILia 0.1.3 and later)
+
+For every file FILia reads the name like bash would and checks its Unicode. The facts are
+`name:*` signals (see `schema/vocabulary.toml`) and two kinds of text region:
+
+| Region | Location shown | Text |
+|---|---|---|
+| `name` | `file name` | the name as it is |
+| `name` | `file name, normalised` | the name after Unicode compatibility mapping (NFKC) without invisible characters, only when that differs: what Windows' best-fit conversion and many backends work with |
+| `shell` | `file name, read as shell commands` | one line per command bash would run, including commands inside `$(…)` and backticks; only when the name has any |
+
+So `invoice;rm -rf ~;.pdf` gives the `shell` text `invoice` / `rm -rf ~` / `.pdf` and the signal
+`name:shell-chain`, and a rule can look for `(?m)^rm\b` in it instead of guessing from
+characters.
 
 ### Severity guide
 

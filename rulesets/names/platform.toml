@@ -1,0 +1,80 @@
+# filia-names / Platform
+#
+# Names that operating systems, file systems or Git treat specially.
+
+[category]
+id = "platform"
+title = "Names with special meaning to systems"
+ids = "FN-070..FN-089"
+
+[[rule]]
+id = "FN-070"
+severity = "medium"
+title = "Windows device name"
+description = "CON, PRN, AUX, NUL, COM1-9 and LPT1-9 (also with an extension or superscript digits) are devices on Windows, not files. Opening such a name writes to a device or hangs; copying the folder to Windows fails."
+references = ["CWE-67", "https://learn.microsoft.com/en-us/windows/win32/fileio/naming-a-file"]
+text = '''(?i)^(con|prn|aux|nul|com[0-9\u00B9\u00B2\u00B3]|lpt[0-9\u00B9\u00B2\u00B3]|conin\$|conout\$|clock\$)\s*(\.[^.]*)?$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-071"
+severity = "medium"
+title = "NTFS stream syntax in the file name"
+description = "The name contains ::$DATA, :$INDEX_ALLOCATION or similar. On Windows this addresses a hidden data stream or a folder instead of the file, which bypasses extension checks and was used for Git and WinRAR exploits."
+references = ["CWE-69", "CVE-2019-1352", "CVE-2025-8088"]
+text = '''(?i)::\$|:\$(data|index_allocation|bitmap|attribute_list|ea|ea_information|reparse_point|object_id|security_descriptor|volume_name|logged_utility_stream)\b'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-072"
+severity = "high"
+title = "The file name turns into .git"
+description = "The name is not .git but becomes .git on some systems: other upper/lower case (Windows, macOS), the 8.3 short name git~1, trailing dots or spaces, or invisible characters that macOS ignores. Git refuses these names because a repository containing them can run code on clone."
+references = ["CVE-2014-9390", "CVE-2019-1352", "CVE-2019-1354"]
+text = '''^(\.(GIT|GIt|GiT|Git|gIT|gIt|giT)|[gG][iI][tT]~[0-9]+|\.[gG][iI][tT][\s.]+)$'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-073"
+severity = "high"
+title = "Backslash path traversal in the file name"
+description = "The name contains ..\\ or \\..: on Linux this is one ordinary name, but Windows, ZIP tools and many web apps read the backslash as a folder separator and write outside the target folder."
+references = ["CWE-22", "CWE-23"]
+text = '''\.\.\\|\\\.\.'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-074"
+severity = "low"
+title = "Backslash in the file name"
+description = "Allowed on Linux and macOS, but Windows and most cross-platform tools read it as a folder separator, so the file can't be copied and may land elsewhere."
+references = ["CWE-22"]
+text = '''\\'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-075"
+severity = "medium"
+title = "Encoded path traversal"
+description = "The name contains percent-encoded ../ (%2e%2e%2f, double-encoded %252e). A web app or tool that decodes the name walks out of its folder."
+references = ["CWE-22", "CWE-174"]
+text = '''(?i)(%2e|%252e|\.){2}(%2f|%5c|%252f|%255c)|%2e%2e[/\\]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-076"
+severity = "medium"
+title = "Network or device path as a file name"
+description = "The name starts like a Windows network path (\\\\server\\share) or device path (\\\\?\\, \\\\.\\). A Windows tool that uses it as a path contacts the server, leaking the user's password hash, or opens a device."
+references = ["CWE-22", "CVE-2025-24054"]
+text = '''^\\\\'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-077"
+severity = "low"
+title = "Windows autorun or folder customisation file"
+description = "autorun.inf and folder.htt made older Windows run programs or scripts when a drive or folder was opened. Out of place in a photo or document library."
+references = ["ATT&CK T1091"]
+text = '''(?i)^(autorun\.inf|folder\.htt)$'''
+regions = ["name"]

@@ -1,0 +1,27 @@
+# filia-names / Options
+#
+# Names that a program reads as an option when a script passes them on the
+# command line (rm *, tar cf a.tar *).
+
+[category]
+id = "options"
+title = "Names read as command-line options"
+ids = "FN-020..FN-029"
+
+[[rule]]
+id = "FN-020"
+severity = "low"
+title = "The file name starts with a dash"
+description = "A name like -rf or --help is read as an option by most programs when a script passes it on the command line (rm *, chmod *). Scripts must use -- or ./ to be safe."
+references = ["CWE-88", "https://dwheeler.com/essays/fixing-unix-linux-filenames.html"]
+text = '''^-'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-021"
+severity = "high"
+title = "The file name is a known option that runs commands"
+description = "The name is an option that makes a common tool run a program, for example --checkpoint-action=exec= (tar), -e (rsync), --upload-pack= (git), -oProxyCommand= (ssh), -TT (zip) or --use-compress-program= (tar). Created next to other files, it turns a wildcard like tar cf backup.tar * into code execution."
+references = ["CWE-88", "https://www.exploit-db.com/papers/33930"]
+text = '''^-(-checkpoint-action=|-checkpoint=|-use-compress-program=|-to-command=|-rsh-command=|-rsync-path=|-upload-pack=|-receive-pack=|-exec=|-reference=|-files0-from=|-output=|-config=|o\s*ProxyCommand=|e\s|TT\b|T\b|-unzip-command=|-info-script=|-run-script=)'''
+regions = ["name"]

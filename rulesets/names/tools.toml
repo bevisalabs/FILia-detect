@@ -1,0 +1,62 @@
+# filia-names / Tools
+#
+# Names that make a specific, widely used tool run commands or read files.
+
+[category]
+id = "tools"
+title = "Exploits of specific tools"
+ids = "FN-090..FN-109"
+
+[[rule]]
+id = "FN-090"
+severity = "high"
+title = "The file name starts with a pipe"
+description = "Ruby's open(), Perl's two-argument open, ImageMagick and GraphicsMagick read a name starting with | as a command to run. A file named |id.jpg runs id when such a tool opens it."
+references = ["CVE-2016-5118", "CVE-2017-17405", "CVE-2020-8130"]
+text = '''^\s*\|'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-091"
+severity = "high"
+title = "Ghostscript pipe device"
+description = "Ghostscript reads names starting with %pipe% (or %|) as a command to run. Up to 10.01.2 this could be reached through crafted files and names."
+references = ["CVE-2023-36664"]
+text = '''(?i)^%(pipe%|\|)'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-092"
+severity = "high"
+title = "ImageMagick coder prefix"
+description = "ImageMagick reads a prefix like msl:, ephemeral:, text:, label: or mvg: as the format to use, regardless of content. ephemeral: deletes the file after reading, text:@ and label:@ read other files, msl: and mvg: run scripts (ImageTragick)."
+references = ["CVE-2016-3714", "CVE-2016-3715", "CVE-2016-3716", "CVE-2016-3717", "CVE-2016-3718"]
+text = '''(?i)^(msl|mvg|ephemeral|text|label|caption|epi|eps|ps|ps2|ps3|pdf|xps|pcl|svg|msvg|rsvg|mpr|vid|show|win|x|inline|pango|url|fd|tmp|info|clipboard|stdin|stdout|magick)\s*:|^(text|label|caption):@'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-093"
+severity = "medium"
+title = "The file name starts like a URL or protocol"
+description = "The name starts with a scheme such as file:, data:, javascript:, smb:, ms-msdt:, search-ms:, phar:, expect:, concat: or subfile:. Media tools (ffmpeg), PHP and Windows protocol handlers treat such names as addresses and fetch, open or run them."
+references = ["CVE-2022-30190", "https://www.php.net/manual/en/wrappers.php", "https://ffmpeg.org/ffmpeg-protocols.html"]
+text = '''(?i)^(javascript|vbscript|data|file|smb|ms-[a-z-]+|search-ms|search|ldap|jndi|gopher|dict|phar|expect|php|zip|glob|ssh2|compress\.zlib|compress\.bzip2|concat|subfile|pipe|hls|crypto|tee|cache|async|rtmp|rtsp|tcp|udp|unix|sftp|ftp|https?)\s*:'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-094"
+severity = "high"
+title = "Line break in the file name"
+description = "The name contains a line break (LF or CR). Scripts that read file lists line by line split it into two names, and some tools run the second part: less with LESSOPEN (CVE-2024-32487), zgrep (CVE-2022-1271). A trailing CR made Git write files outside the repository (CVE-2025-48384). It also forges lines in logs."
+references = ["CVE-2024-32487", "CVE-2022-1271", "CVE-2025-48384", "CWE-117"]
+text = '''[\r\n\u0085\u2028\u2029]'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-095"
+severity = "high"
+title = "Script code in an installer or program name"
+description = "The name of an .msi, .exe or .lnk contains VBScript or quote and & characters. The GNOME thumbnailer for Windows programs ran such names as VBScript (CVE-2017-11421)."
+references = ["CVE-2017-11421"]
+text = '''(?i)(createobject|wscript|execute|shell\.application|"\s*&|&\s*")[^/]*\.(msi|exe|lnk)$'''
+regions = ["name"]

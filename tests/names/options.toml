@@ -1,0 +1,76 @@
+# Test cases for rulesets/names/options.toml. Format: docs/FORMAT.md.
+# Name cases set region = "name": the text is one file name. Cases with
+# region = "shell" give the commands FILia reads from a name, one per line.
+ruleset = "filia-names"
+
+[[case]]
+rule = "FN-020"
+fires = true
+region = "name"
+text = "-rf"
+
+[[case]]
+rule = "FN-020"
+fires = true
+region = "name"
+text = "--help.txt"
+
+[[case]]
+rule = "FN-020"
+fires = false
+region = "name"
+text = "draft-final-v2.docx"
+
+[[case]]
+rule = "FN-020"
+fires = false
+region = "name"
+text = "2024-05-01 meeting.pdf"
+
+[[case]]
+rule = "FN-021"
+fires = true
+region = "name"
+text = "--checkpoint-action=exec=sh shell.sh"
+
+[[case]]
+rule = "FN-021"
+fires = true
+region = "name"
+text = "-e sh x.sh"
+
+[[case]]
+rule = "FN-021"
+fires = true
+region = "name"
+text = "--upload-pack=touch x"
+
+[[case]]
+rule = "FN-021"
+fires = true
+region = "name"
+text = "-oProxyCommand=sh x"
+
+[[case]]
+rule = "FN-021"
+fires = true
+region = "name"
+text = "-TT"
+
+[[case]]
+rule = "FN-021"
+fires = false
+region = "name"
+text = "-draft notes.txt"
+
+[[case]]
+rule = "FN-021"
+fires = false
+region = "name"
+text = "-Ebook.pdf"
+
+[[case]]
+rule = "FN-021"
+fires = false
+region = "name"
+text = "Tax 2024.pdf"

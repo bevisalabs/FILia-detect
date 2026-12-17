@@ -1,0 +1,112 @@
+# filia-names / Shell
+#
+# Rules on the `shell` region see one line per command bash would run.
+#
+# What bash would do with the name if a script used it without quotes
+# (for f in *; do convert $f …), or a person pasted it into a terminal.
+
+[category]
+id = "shell"
+title = "Shell commands in file names"
+ids = "FN-001..FN-019"
+
+[[rule]]
+id = "FN-001"
+severity = "high"
+title = "The file name runs a command in a shell"
+description = "The name holds command substitution: $(…), backticks or <(…). Any script or tool that passes the name to a shell without quotes runs the command inside. The detail shows the command."
+references = ["CWE-78", "https://www.gnu.org/software/bash/manual/html_node/Command-Substitution.html"]
+signals = ["name:shell-substitution"]
+
+[[rule]]
+id = "FN-002"
+severity = "high"
+title = "The file name contains a known dangerous command"
+description = "Read as shell commands, the name runs a program that downloads, deletes, opens network connections, changes permissions or starts another interpreter (curl, wget, rm, nc, bash, python, powershell, …). Names like this are built to attack scripts that process files."
+references = ["CWE-78", "ATT&CK T1059"]
+signals = ["name:shell-substitution", "name:shell-chain", "name:shell-pipe", "name:shell-background"]
+text = '''(?im)^\s*(sudo\s+|exec\s+|eval\s+)?(rm|curl|wget|fetch|nc|ncat|netcat|socat|telnet|tftp|ftp|ssh|scp|bash|sh|zsh|dash|ksh|csh|tcsh|fish|busybox|python[0-9.]*|perl|ruby|php|node|lua|awk|gawk|chmod|chown|chattr|dd|mkfs(\.\w+)?|shred|wipefs|shutdown|reboot|halt|poweroff|kill|killall|pkill|base64|xxd|openssl|crontab|at|nohup|source|powershell|pwsh|cmd|certutil|bitsadmin|mshta|rundll32|regsvr32|wmic|cscript|wscript|iex|invoke-expression|iwr|invoke-webrequest|start-process)(\.exe)?\b'''
+regions = ["shell"]
+
+[[rule]]
+id = "FN-003"
+severity = "medium"
+title = "The file name splits into several shell commands"
+description = "The name contains ;, &&, || or a line break. A script that uses the name without quotes runs each part as its own command."
+references = ["CWE-78"]
+signals = ["name:shell-chain"]
+
+[[rule]]
+id = "FN-004"
+severity = "medium"
+title = "The file name pipes one command into another"
+description = "The name contains |. In a shell this sends the output of one part of the name to another program as input."
+references = ["CWE-78"]
+signals = ["name:shell-pipe"]
+
+[[rule]]
+id = "FN-005"
+severity = "medium"
+title = "The file name redirects input or output"
+description = "The name contains >, >> or <. In a shell this writes to or reads from another file, for example to overwrite ~/.bashrc."
+references = ["CWE-78"]
+signals = ["name:shell-redirect"]
+
+[[rule]]
+id = "FN-006"
+severity = "info"
+title = "The file name contains shell variables"
+description = "The name contains $NAME, ${…} or $((…)), which a shell replaces. Harmless in most names (Office lock files start with ~$), but it can change paths or hide spaces (${IFS})."
+references = ["CWE-78"]
+signals = ["name:shell-expansion"]
+
+[[rule]]
+id = "FN-007"
+severity = "info"
+title = "A single & in the file name"
+description = "Bash reads a & as \"run in the background\", so an unquoted \"Tom & Jerry.mp4\" becomes two commands. Common in harmless names; shown for context."
+signals = ["name:shell-background"]
+
+[[rule]]
+id = "FN-008"
+severity = "high"
+title = "Encoded text that bash decodes"
+description = "The name holds $'…' quoting with escapes such as \\x72\\x6d, which bash turns into other text (here: rm). This hides commands from people and simple filters; the detail shows the decoded text."
+references = ["ATT&CK T1027", "ATT&CK T1140"]
+signals = ["name:shell-ansi-c"]
+
+[[rule]]
+id = "FN-009"
+severity = "high"
+title = "Space replacement trick (${IFS})"
+description = "File names can't always hold spaces where an attacker needs them, so payloads use ${IFS} or $IFS, which bash turns into a space: cat${IFS}/etc/passwd."
+references = ["CWE-78"]
+text = '''\$\{?IFS\b'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-010"
+severity = "high"
+title = "Reverse shell in the file name"
+description = "The name contains /dev/tcp/ or /dev/udp/, which bash uses to open network connections. This is the classic way to give an attacker a remote shell."
+references = ["ATT&CK T1059.004"]
+text = '''/dev/(tcp|udp)/'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-011"
+severity = "high"
+title = "Fork bomb in the file name"
+description = "The name contains :(){ :|:& };: or a variant, a bash function that starts copies of itself until the system stops responding."
+references = ["CWE-400"]
+text = '''(\w+|:)\s*\(\)\s*\{\s*(\w+|:)\s*\|\s*(\w+|:)\s*&\s*\}\s*;'''
+regions = ["name"]
+
+[[rule]]
+id = "FN-012"
+severity = "high"
+title = "Download and run in the file name"
+description = "The name downloads something (curl, wget) and passes it to a shell or interpreter. If a script runs the name, the download runs too."
+references = ["ATT&CK T1105", "ATT&CK T1059"]
+text = '''(?i)\b(curl|wget|fetch|iwr|invoke-webrequest)\b[^|]*\|\s*(sudo\s+)?(ba|z|da|k)?sh\b|\b(curl|wget|iwr)\b[^|]*\|\s*(python[0-9.]*|perl|ruby|php|node|iex|powershell|pwsh)\b'''
+regions = ["name"]

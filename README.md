@@ -3,7 +3,8 @@
 Detection rules for [FILia](https://github.com/mrwiora/FILia)'s optional inspection add-on:
 anomalies in photo and video files that can be dangerous for the programs that process them,
 such as formats disguised as photos, code hidden in metadata, data appended after the image
-and broken length fields.
+and broken length fields, and tricks in the names of any file, such as shell commands,
+direction overrides, look-alike letters and fake extensions.
 
 FILia bundles these rules at build time (this repository is FILia's submodule `detect/`).
 A checkout can also be loaded directly, which replaces the bundled copy of a ruleset with
@@ -21,7 +22,8 @@ anomaly is not proof of an attack.
 | Path | What |
 |---|---|
 | [`rulesets/media/`](rulesets/media) | `filia-media`: photos and videos, 24 rules in 6 categories |
-| [`tests/media/`](tests/media) | test cases: every rule must fire on its examples and text rules must stay silent on harmless text |
+| [`rulesets/names/`](rulesets/names) | `filia-names`: file names of any file, 61 rules in 8 categories |
+| [`tests/media/`](tests/media), [`tests/names/`](tests/names) | test cases: every rule must fire on its examples and text rules must stay silent on harmless text |
 | [`schema/vocabulary.toml`](schema/vocabulary.toml) | the signals, regions and content types FILia produces, with the version that introduced them |
 | [`docs/FORMAT.md`](docs/FORMAT.md) | rule and test case format, severity guide, loading |
 | [`tools/validate.py`](tools/validate.py) | checks structure, ids, vocabulary, coverage and runs the cases (Python 3.11+, no dependencies) |
@@ -37,6 +39,19 @@ anomaly is not proof of an attack.
 | embedded | FM-030…039 | programs or archives inside metadata |
 | code | FM-040…049 | shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or disguised files |
 | filenames | FM-050…059 | shell characters in file names |
+
+## filia-names at a glance
+
+| Category | Ids | Looks for |
+|---|---|---|
+| shell | FN-001…019 | names bash would run as commands: `$(…)`, backticks, `;`, pipes, redirects, `$'\x..'`, `${IFS}`, reverse shells, download-and-run, dangerous commands |
+| options | FN-020…029 | names read as options (`-rf`, `--checkpoint-action=exec=`, `-oProxyCommand=`) |
+| unicode | FN-030…049 | direction overrides, invisible and tag characters (hidden text), mixed alphabets and look-alikes, best-fit (WorstFit) characters, control characters, Zalgo, invalid UTF-8 |
+| extensions | FN-050…069 | double extensions, padding before the real extension, WinRAR's space trick, trailing dots, Explorer link types, ransom notes and ransomware extensions |
+| platform | FN-070…089 | Windows device names, NTFS streams, names that turn into `.git`, backslash traversal, encoded traversal, UNC paths |
+| tools | FN-090…109 | names that make ExifTool, ImageMagick, Ghostscript, Ruby/Perl `open`, ffmpeg, less or zgrep run commands; line breaks |
+| injection | FN-110…129 | spreadsheet formulas, HTML, SQL, Log4Shell, template injection, format strings, instructions to AI assistants, XXE, header injection, query syntax, internal addresses |
+| secrets | FN-130…139 | access keys, tokens and passwords in names |
 
 ## Check your changes
 
