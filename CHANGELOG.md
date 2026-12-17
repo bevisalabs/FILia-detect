@@ -1,5 +1,23 @@
 # Changelog
 
+## filia-media 2026.12.2
+
+- Needs FILia 0.1.5, which identifies types with a fallback to the `file-format` signatures,
+  walks every file through its whole length (no 8 MiB budget), opens archives, compressed files,
+  PDF attachments and appended files and checks every file inside them, and finds active
+  content in PDFs.
+- New category `containers` (FM-060…066): every archive gets a low finding of its own;
+  encrypted members, decompression bombs, Zip Slip paths, damaged archives, nesting too deep,
+  archive formats FILia cannot open yet (RAR).
+- New category `pdf` (FM-070…079): JavaScript, launch, submit and import actions, attached
+  files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions,
+  encryption, broken structure.
+- FM-003 also fires on `disguised:document` (document formats found by the fallback signatures);
+  FM-005 covers all archive and compressed formats; FM-024 describes the time and memory guards.
+- Vocabulary: signals `disguised:document`, `container:*`, `unpack:*`, `pdf:*`; the type
+  `archive` is replaced by `zip`, `rar`, `7z`, `gzip`, `bzip2`, `xz`, `zstd`, `tar`; the
+  `content` region also holds PDF scripts and XFA forms.
+
 ## filia-names 2026.12.1
 
 - New ruleset for the names of any file (needs FILia 0.1.3): 61 rules in 8 categories (shell,

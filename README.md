@@ -3,7 +3,7 @@
 Detection rules for [FILia](https://github.com/mrwiora/FILia)'s optional inspection add-on:
 anomalies in photo and video files that can be dangerous for the programs that process them,
 such as formats disguised as photos, code hidden in metadata, data appended after the image
-and broken length fields, and tricks in the names of any file, such as shell commands,
+and broken length fields; archives and the files inside them; active content in PDFs; and tricks in the names of any file, such as shell commands,
 direction overrides, look-alike letters and fake extensions.
 
 FILia bundles these rules at build time (this repository is FILia's submodule `detect/`).
@@ -21,7 +21,7 @@ anomaly is not proof of an attack.
 
 | Path | What |
 |---|---|
-| [`rulesets/media/`](rulesets/media) | `filia-media`: photos and videos, 24 rules in 6 categories |
+| [`rulesets/media/`](rulesets/media) | `filia-media`: photos, videos, PDFs and archives, 41 rules in 8 categories |
 | [`rulesets/names/`](rulesets/names) | `filia-names`: file names of any file, 61 rules in 8 categories |
 | [`tests/media/`](tests/media), [`tests/names/`](tests/names) | test cases: every rule must fire on its examples and text rules must stay silent on harmless text |
 | [`schema/vocabulary.toml`](schema/vocabulary.toml) | the signals, regions and content types FILia produces, with the version that introduced them |
@@ -39,6 +39,8 @@ anomaly is not proof of an attack.
 | embedded | FM-030…039 | programs or archives inside metadata |
 | code | FM-040…049 | shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or disguised files |
 | filenames | FM-050…059 | shell characters in file names |
+| containers | FM-060…069 | every archive or compressed file (opened, the files inside checked too), encrypted members, decompression bombs, paths that leave the target folder, damaged or unsupported archives, nesting too deep |
+| pdf | FM-070…079 | JavaScript, launch, submit and import actions, attached files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions, encryption, broken structure |
 
 ## filia-names at a glance
 

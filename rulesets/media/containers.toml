@@ -1,0 +1,66 @@
+# filia-media / Archives and compressed files
+#
+# Archives always get their own finding, so they can be investigated separately: FILia opens
+# them and checks every file inside like a file on disk (its findings say where it is, e.g.
+# "in photos/a.jpg: …"), but what an archive holds is decided by the program that unpacks it.
+# Signals: container:<type>, unpack:*.
+#
+# Rule ids in this file: FM-060 … FM-069. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/containers.toml.
+
+[category]
+id = "containers"
+title = "Archives and compressed files"
+ids = "FM-060..FM-069"
+
+[[rule]]
+id = "FM-060"
+severity = "low"
+title = "Archive or compressed file"
+description = "The file is an archive or compressed file (ZIP, 7z, tar, gzip, bzip2, xz, zstd, RAR). FILia checked the files inside and reports their findings separately; the archive itself deserves its own look, because the program that unpacks it decides what ends up on disk."
+signals = ["container:zip", "container:7z", "container:tar", "container:gzip", "container:bzip2", "container:xz", "container:zstd", "container:rar"]
+
+[[rule]]
+id = "FM-061"
+severity = "medium"
+title = "Encrypted files in an archive"
+description = "Files in the archive are encrypted, so their content could not be checked. Password-protected archives are a common way to get malware past scanners; the password usually comes with the message."
+references = ["https://attack.mitre.org/techniques/T1027/013/"]
+signals = ["unpack:encrypted"]
+
+[[rule]]
+id = "FM-062"
+severity = "high"
+title = "Decompression bomb"
+description = "A file in the archive unpacks to more than 100 times its packed size (and at least 256 MiB). Such files fill disks and memory of the programs that unpack them, such as thumbnailers and upload checks."
+references = ["CWE-409"]
+signals = ["unpack:bomb"]
+
+[[rule]]
+id = "FM-063"
+severity = "high"
+title = "Archive paths that leave the target folder"
+description = "The archive holds absolute paths, '..' or links pointing outside the folder it is unpacked to (\"Zip Slip\"). An unpacking program that trusts them overwrites files elsewhere, e.g. a startup script."
+references = ["CWE-22", "CVE-2018-1002200", "https://security.snyk.io/research/zip-slip-vulnerability"]
+signals = ["unpack:path"]
+
+[[rule]]
+id = "FM-064"
+severity = "low"
+title = "Damaged archive"
+description = "Parts of the archive or compressed file could not be unpacked; the files in them were not checked. Often a cut-off download; damaged archives are also used to make scanners give up while a lenient unpacker still extracts them."
+signals = ["unpack:damaged"]
+
+[[rule]]
+id = "FM-065"
+severity = "medium"
+title = "Archives nested too deep"
+description = "Archives inside archives go more than 16 levels deep; the innermost were not opened. Real archives rarely nest more than two or three levels; deep nesting is used against scanners."
+signals = ["unpack:depth"]
+
+[[rule]]
+id = "FM-066"
+severity = "medium"
+title = "Archive format not opened"
+description = "FILia cannot open this archive format yet (RAR), so the files inside were not checked. Unpack it in a safe place and check the files, or wait for a FILia version that opens it."
+signals = ["unpack:unsupported"]

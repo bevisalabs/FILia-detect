@@ -44,5 +44,5 @@ signals = ["truncated"]
 id = "FM-024"
 severity = "info"
 title = "Inspection stopped early"
-description = "Checking the structure would have needed more than 8 MiB of reads; the rest of the file was not checked."
+description = "The check of this file (with everything inside it) ran past the time limit per file, or one structure needed more memory at once than FILia allows. The rest of the file was not checked; check it on its own with a longer --time-limit."
 signals = ["limit"]

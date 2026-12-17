@@ -1,0 +1,82 @@
+# Test cases for rulesets/media/pdf.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-070"
+fires = true
+signals = ["pdf:javascript", "pdf:open-action"]
+type = "pdf"
+note = "/OpenAction << /S /JavaScript /JS (app.alert(1)) >>"
+
+[[case]]
+rule = "FM-070"
+fires = false
+signals = ["pdf:open-action"]
+type = "pdf"
+note = "open at page 1 only"
+
+[[case]]
+rule = "FM-071"
+fires = true
+signals = ["pdf:launch"]
+
+[[case]]
+rule = "FM-072"
+fires = true
+signals = ["pdf:submit-form"]
+
+[[case]]
+rule = "FM-072"
+fires = true
+signals = ["pdf:import-data"]
+
+[[case]]
+rule = "FM-073"
+fires = true
+signals = ["pdf:embedded-file"]
+
+[[case]]
+rule = "FM-074"
+fires = true
+signals = ["pdf:xfa"]
+
+[[case]]
+rule = "FM-074"
+fires = true
+signals = ["pdf:rich-media"]
+
+[[case]]
+rule = "FM-075"
+fires = true
+signals = ["pdf:obfuscated-name", "pdf:javascript"]
+note = "/J#61vaScript"
+
+[[case]]
+rule = "FM-076"
+fires = true
+signals = ["pdf:auto-action"]
+
+[[case]]
+rule = "FM-076"
+fires = true
+signals = ["pdf:remote-goto"]
+
+[[case]]
+rule = "FM-076"
+fires = false
+signals = ["pdf:open-action"]
+
+[[case]]
+rule = "FM-077"
+fires = true
+signals = ["pdf:open-action"]
+
+[[case]]
+rule = "FM-078"
+fires = true
+signals = ["pdf:encrypted"]
+
+[[case]]
+rule = "FM-079"
+fires = true
+signals = ["pdf:damaged"]
