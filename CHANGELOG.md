@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Vocabulary: signal `trailing:padding`, which FILia has produced since 0.1.2 for more than 4 KiB of
+  zero or 0xFF bytes after an image or video, but which was missing from the list. No rule uses
+  it; it is listed so `filia features` has a fixed set of columns.
+
 ## filia-media 2026.12.3
 
 - New category `bitstream` (FM-090…092), needs FILia 0.1.5 with the bitstream checks: FILia now
