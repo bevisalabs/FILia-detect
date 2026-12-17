@@ -1,0 +1,37 @@
+# filia-media / Broken coded data
+#
+# The coded image and video data itself, beyond the containers around it: coding tables,
+# Huffman and deflate streams, parameter sets. Encoders never write broken or padded
+# coded data, so it is either damage or hand-made input for a decoder.
+# Signals: jpeg:*, png:bad-header, png:bad-filter, png:idat-*, video:bad-parameter-set.
+#
+# Rule ids in this file: FM-090 … FM-099. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/bitstream.toml.
+
+[category]
+id = "bitstream"
+title = "Broken coded data"
+ids = "FM-090..FM-099"
+
+[[rule]]
+id = "FM-090"
+severity = "medium"
+title = "Coding tables no encoder writes"
+description = "A JPEG quantization or Huffman table, a PNG header or an H.264/HEVC parameter set holds values outside what the format allows. Decoders trust these tables to size their buffers and look-up tables, so out-of-range values are how decoder bugs are triggered."
+references = ["CVE-2023-4863", "CVE-2022-22675"]
+signals = ["jpeg:bad-table", "png:bad-header", "video:bad-parameter-set"]
+
+[[rule]]
+id = "FM-091"
+severity = "low"
+title = "Image data does not decode"
+description = "The coded data of a JPEG scan or the deflate stream of a PNG does not decode, or uses row filters that do not exist. Usually damage, such as a bad sector or an interrupted copy; viewers show a gray or garbled part of the image."
+signals = ["jpeg:bad-scan", "png:idat-damaged", "png:bad-filter"]
+
+[[rule]]
+id = "FM-092"
+severity = "medium"
+title = "Data hidden inside the coded image data"
+description = "Bytes follow the last block of a JPEG scan, or the PNG image data holds more than the image needs or continues after its zlib stream ends. No encoder writes this; it hides data from tools that only look between chunks and segments. PNGs cropped by tools with the acropalypse bug carry the uncropped image there."
+references = ["CVE-2023-21036", "CVE-2023-28303"]
+signals = ["jpeg:scan-extra", "png:idat-extra"]

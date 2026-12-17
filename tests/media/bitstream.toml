@@ -1,0 +1,58 @@
+# Test cases for rulesets/media/bitstream.toml. Format: docs/FORMAT.md.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-090"
+fires = true
+signals = ["jpeg:bad-table"]
+note = "a Huffman table with more codes than its lengths allow"
+
+[[case]]
+rule = "FM-090"
+fires = true
+signals = ["png:bad-header"]
+
+[[case]]
+rule = "FM-090"
+fires = true
+signals = ["video:bad-parameter-set"]
+note = "an avcC whose SPS does not parse"
+
+[[case]]
+rule = "FM-091"
+fires = true
+signals = ["jpeg:bad-scan"]
+
+[[case]]
+rule = "FM-091"
+fires = true
+signals = ["png:idat-damaged"]
+
+[[case]]
+rule = "FM-091"
+fires = true
+signals = ["png:bad-filter"]
+
+[[case]]
+rule = "FM-092"
+fires = true
+signals = ["jpeg:scan-extra"]
+note = "data hidden between the last block and EOI"
+
+[[case]]
+rule = "FM-092"
+fires = true
+signals = ["png:idat-extra"]
+note = "an acropalypse-cropped screenshot"
+
+[[case]]
+rule = "FM-092"
+fires = false
+signals = ["jpeg:bad-scan"]
+note = "data that does not decode is damage, not hidden data"
+
+[[case]]
+rule = "FM-091"
+fires = false
+signals = ["crc"]
+note = "a wrong chunk checksum alone is FM-022"

@@ -382,6 +382,46 @@ since = "0.1.5"
 description = "parts of a PDF were not checked: the file or its unpacked streams are too large for the parser, or a stream uses a filter FILia did not decode; the keyword scan of the whole file and its zlib streams was still done"
 
 [[signal]]
+id = "jpeg:bad-table"
+since = "0.1.5"
+description = "a JPEG quantization or Huffman table, frame header or scan header holds values no encoder writes: zero quantizers, Huffman codes that do not fit, sampling factors out of range, a second frame"
+
+[[signal]]
+id = "jpeg:bad-scan"
+since = "0.1.5"
+description = "the coded image data of a sequential JPEG does not decode with its own Huffman tables, or ends before its last block"
+
+[[signal]]
+id = "jpeg:scan-extra"
+since = "0.1.5"
+description = "bytes follow the last block of a JPEG scan, inside the coded data before the next marker, where no encoder writes anything"
+
+[[signal]]
+id = "png:bad-header"
+since = "0.1.5"
+description = "a PNG header holds a width, height, bit depth, color type, compression, filter or interlace value the format does not allow"
+
+[[signal]]
+id = "png:bad-filter"
+since = "0.1.5"
+description = "a row of the decompressed PNG image data starts with a filter type other than 0 to 4"
+
+[[signal]]
+id = "png:idat-damaged"
+since = "0.1.5"
+description = "the PNG image data does not inflate, or holds fewer bytes than the header's size needs"
+
+[[signal]]
+id = "png:idat-extra"
+since = "0.1.5"
+description = "the PNG image data holds more bytes than the header's size needs, or data follows the end of its zlib stream (as in images cropped by tools hit by the acropalypse bug)"
+
+[[signal]]
+id = "video:bad-parameter-set"
+since = "0.1.5"
+description = "an H.264 or HEVC decoder configuration (avcC, hvcC) or the sequence and picture parameter sets inside it do not parse, or hold values the standard does not allow"
+
+[[signal]]
 id = "yara:match"
 since = "0.1.5"
 description = "a rule of a YARA rule set the user installed with `filia models` matched (FILia built with the yara feature); the detail names the rule and the set"
