@@ -44,7 +44,7 @@ the submodule in FILia:
 
 ```sh
 cd FILia
-git -C detect pull origin main
+git -C detect pull origin dev
 cargo test -p filia-inspect      # runs every test case with the real engine
 git add detect && git commit -m "Rules: filia-media 2026.12.2"
 ```
