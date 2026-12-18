@@ -6,7 +6,9 @@
 Checks the structure (required keys, id ranges, unique ids, versions), that
 every signal, region and type is in schema/vocabulary.toml and known to the
 FILia version the ruleset requires, that every rule has test cases, and runs
-the cases. Python's `re` (on text, as FILia's byte expressions match UTF-8
+the cases. Also checks the platform-marker catalogue platforms/markers.toml
+(required keys, allowed values, unique ids, expressions compile and match their
+samples, dates parse). Python's `re` (on text, as FILia's byte expressions match UTF-8
 text) stands in for Rust's `regex` here, so the run is a close approximation; FILia's own tests (and `filia rules --test`) run the same
 cases with the real engine.
 
@@ -15,6 +17,7 @@ Needs Python 3.11 or newer, nothing else.
 
 from __future__ import annotations
 
+import datetime
 import re
 import sys
 import tomllib
@@ -225,6 +228,196 @@ def check_cases(rs: dict, vocab) -> tuple[int, int]:
     return run, passed
 
 
+# --- platform-marker catalogue (platforms/markers.toml) ---------------------
+
+MARKER_GROUPS = {"meta", "video-social", "messengers", "provenance-standards", "ai-generators", "devices-apps"}
+MARKER_MEDIA = {"image", "video", "audio", "text", "pdf", "other"}
+MARKER_PATHS = {"upload-download", "upload", "forward", "send-as-file", "app-camera", "upload-copy", "export", "screenshot"}
+MARKER_PRIVACY = {"identifies-sender", "identifies-recipient/downloader", "identifies-post", "device/location", "none", "unknown"}
+MARKER_STRENGTH = {"direct", "resolvable", "weak"}
+MARKER_DETECTION = {"static", "static-combined", "needs-pixel-decoding", "not-offline", "unknown"}
+MARKER_CONFIDENCE = {"verified", "secondary", "unverified"}
+# what FILia would have to emit to use a marker (none of these is a signal yet)
+MARKER_SIGNALS = {
+    "iptc-iim", "xmp-property", "exif-tag", "icc-profile", "jpeg-segment", "jpeg-coding", "png-text", "chunk-id",
+    "tiff-tag", "bmff-box", "bmff-handler", "bmff-metadata", "bmff-sample-entry", "matroska-info", "id3", "pdf",
+    "c2pa", "trailer", "text-unicode", "file-name", "file-path", "dimensions", "xattr", "archive-member",
+}
+# location kinds and the keys each needs; every kind may also have note, container, uuid, folder, key
+MARKER_LOCATIONS = {
+    "iptc-iim": {"record", "dataset"}, "xmp": {"namespace", "property"}, "exif": {"ifd", "tag"}, "icc": {"field"},
+    "jpeg-segment": {"segment"}, "jpeg-coding": {"field"}, "png-chunk": {"chunk"}, "riff-chunk": {"chunk"},
+    "gif-extension": {"identifier"}, "tiff-tag": {"tag"}, "bmff-box": {"path"}, "bmff-handler": {"path"},
+    "bmff-metadata": {"path", "key"}, "bmff-sample-entry": {"field"}, "matroska": {"element"}, "id3-frame": {"frame"},
+    "pdf-object": {"key"}, "c2pa": {"field"}, "trailer": {"name"}, "file-name": set(), "xattr": {"name"},
+    "archive-member": {"path"}, "dimensions": set(), "pixels": set(), "text": set(), "absence": {"what"},
+    "unknown": set(),
+}
+LOCATION_OPTIONAL = {"kind", "note", "container", "uuid", "folder", "key"}
+MATCH_KINDS = {"regex", "exact", "any_of", "hex", "present", "profile"}
+MARKER_REQUIRED = {
+    "id", "group", "platforms", "media", "paths", "privacy", "privacy_detail", "privacy_by", "location_text",
+    "example", "meaning", "how_to_detect", "detection", "signals_needed", "confidence", "confidence_note",
+    "seen_note", "checked", "sources", "location", "match",
+}
+MARKER_OPTIONAL = {"strength", "first_seen", "last_seen", "research_note", "samples"}
+# Rust's regex crate has no look-around and no back-references
+NOT_RUST = re.compile(r"\(\?<?[=!]|\\[1-9]|\(\?P=")
+PARTIAL_DATE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$")
+
+
+def partial_date(where: str, key: str, v) -> datetime.date | None:
+    m = PARTIAL_DATE.match(v) if isinstance(v, str) else None
+    if not m:
+        err(where, f"`{key}` must be \"YYYY\", \"YYYY-MM\" or \"YYYY-MM-DD\"")
+        return None
+    try:
+        return datetime.date(int(m[1]), int(m[2] or 1), int(m[3] or 1))
+    except ValueError as e:
+        err(where, f"`{key}` is no date ({e})")
+        return None
+
+
+def check_markers() -> int:
+    path = ROOT / "platforms" / "markers.toml"
+    if not path.is_file():
+        return 0
+    doc = load(path)
+    rel = str(path.relative_to(ROOT))
+    for k in doc.keys() - {"catalogue", "marker"}:
+        err(rel, f"unknown table `{k}`")
+    cat = doc.get("catalogue", {})
+    for k in ("name", "version", "updated", "page"):
+        if k not in cat:
+            err(rel, f"[catalogue] needs `{k}`")
+    if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", str(cat.get("version", ""))):
+        err(rel, "[catalogue] version must look like YYYY.MM.N")
+    if not isinstance(cat.get("updated"), datetime.date):
+        err(rel, "[catalogue] updated must be a date")
+    seen: set[str] = set()
+    markers = doc.get("marker", [])
+    for i, m in enumerate(markers, 1):
+        mid = m.get("id", f"#{i}")
+        w = f"{rel} {mid}"
+        for k in MARKER_REQUIRED - m.keys():
+            err(w, f"needs `{k}`")
+        for k in m.keys() - MARKER_REQUIRED - MARKER_OPTIONAL:
+            err(w, f"unknown key `{k}`")
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)+", str(mid)):
+            err(w, "id must look like <platform>-<short-name> (lower case)")
+        if mid in seen:
+            err(w, "id is used twice")
+        seen.add(mid)
+        if m.get("group") not in MARKER_GROUPS:
+            err(w, f"group must be one of {sorted(MARKER_GROUPS)}")
+        for key, allowed in (("media", MARKER_MEDIA), ("paths", MARKER_PATHS), ("privacy", MARKER_PRIVACY),
+                             ("signals_needed", MARKER_SIGNALS)):
+            v = m.get(key, [])
+            if not isinstance(v, list) or (key != "signals_needed" and not v):
+                err(w, f"`{key}` must be a non-empty list")
+                continue
+            for x in v:
+                if x not in allowed:
+                    err(w, f"`{key}`: unknown value `{x}` (allowed: {', '.join(sorted(allowed))})")
+            if len(set(v)) != len(v):
+                err(w, f"`{key}` lists a value twice")
+        if not isinstance(m.get("platforms"), list) or not m.get("platforms"):
+            err(w, "`platforms` must be a non-empty list")
+        else:
+            for p in m["platforms"]:
+                if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", p):
+                    err(w, f"platform `{p}` must be lower case with hyphens")
+        privacy = m.get("privacy") or ["none"]
+        if privacy[0] in ("none", "unknown"):
+            if len(privacy) > 1:
+                err(w, "privacy `none` or `unknown` cannot be combined with another class")
+            if "strength" in m:
+                err(w, "`strength` is only for markers that identify something")
+        elif m.get("strength") not in MARKER_STRENGTH:
+            err(w, f"`strength` must be one of {sorted(MARKER_STRENGTH)}")
+        if m.get("privacy_by") not in ("researcher", "catalogue"):
+            err(w, "`privacy_by` must be researcher or catalogue")
+        for key in ("privacy_detail", "location_text", "example", "meaning", "how_to_detect", "confidence_note", "seen_note"):
+            if not isinstance(m.get(key), str) or not m.get(key, "").strip():
+                err(w, f"`{key}` must be a non-empty text")
+        if m.get("detection") not in MARKER_DETECTION:
+            err(w, f"`detection` must be one of {sorted(MARKER_DETECTION)}")
+        if m.get("detection") in ("static", "static-combined") and not m.get("signals_needed"):
+            err(w, "a statically detectable marker must say which signals FILia would need")
+        if m.get("confidence") not in MARKER_CONFIDENCE:
+            err(w, f"`confidence` must be one of {sorted(MARKER_CONFIDENCE)}")
+        checked = m.get("checked")
+        if not isinstance(checked, datetime.date):
+            err(w, "`checked` must be a date (YYYY-MM-DD, unquoted)")
+            checked = None
+        first = partial_date(w, "first_seen", m["first_seen"]) if "first_seen" in m else None
+        last = partial_date(w, "last_seen", m["last_seen"]) if "last_seen" in m else None
+        if first and last and first > last:
+            err(w, "first_seen is after last_seen")
+        if last and checked and last > checked:
+            err(w, "last_seen is after checked")
+        if "research_note" in m and not re.fullmatch(r"[a-z0-9-]+\.md", m["research_note"]):
+            err(w, "`research_note` must be a file name like meta.md")
+        src = m.get("sources", [])
+        if not isinstance(src, list) or any(not isinstance(x, str) or not x.strip() for x in src):
+            err(w, "`sources` must be a list of texts")
+        elif not src and m.get("confidence") != "unverified":
+            err(w, "needs at least one source (only unverified markers may have none)")
+        else:
+            for x in src:
+                if x.startswith("http") and not re.match(r"https?://[^\s<>\"]+(?: \(.+\))?$", x):
+                    err(w, f"source `{x}` is not a clean URL (URL, optionally followed by ` (note)`)")
+        loc = m.get("location", {})
+        kind = loc.get("kind")
+        if kind not in MARKER_LOCATIONS:
+            err(w, f"location kind must be one of {sorted(MARKER_LOCATIONS)}")
+        else:
+            for k in MARKER_LOCATIONS[kind] - loc.keys():
+                err(w, f"location kind `{kind}` needs `{k}`")
+            for k in loc.keys() - MARKER_LOCATIONS[kind] - LOCATION_OPTIONAL:
+                err(w, f"location kind `{kind}` has unknown key `{k}`")
+            if "uuid" in loc and not re.fullmatch(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", loc["uuid"]):
+                err(w, "location uuid must be lower-case 8-4-4-4-12 hex")
+            if kind == "iptc-iim" and not (isinstance(loc.get("record"), int) and isinstance(loc.get("dataset"), int)):
+                err(w, "IPTC record and dataset must be numbers")
+            if kind == "pixels" and m.get("detection") in ("static", "static-combined"):
+                err(w, "a marker in the pixels needs pixel decoding (or is not detectable offline)")
+        mt = m.get("match", {})
+        kinds = MATCH_KINDS & mt.keys()
+        if len(kinds) != 1:
+            err(w, f"[marker.match] needs exactly one of {sorted(MATCH_KINDS)}")
+        for k in mt.keys() - MATCH_KINDS - {"applies_to", "note"}:
+            err(w, f"[marker.match] has unknown key `{k}`")
+        if "regex" in mt:
+            rx = mt["regex"]
+            if NOT_RUST.search(rx):
+                err(w, "the expression uses look-around or back-references, which FILia's regex engine lacks")
+            try:
+                c = re.compile(rx)
+            except re.error as e:
+                err(w, f"the expression does not compile ({e})")
+                c = None
+            samples = m.get("samples", [])
+            if not samples:
+                err(w, "a regex needs `samples` (synthetic values it must match)")
+            for x in samples if c else []:
+                if not c.search(x):
+                    err(w, f"the expression does not match its sample {x!r}")
+        elif "samples" in m:
+            err(w, "`samples` are only for regex matches")
+        if "hex" in mt and not re.fullmatch(r"(?:[0-9A-F]{2})+", str(mt["hex"])):
+            err(w, "match hex must be upper-case hex bytes")
+        if "any_of" in mt and (not isinstance(mt["any_of"], list) or not mt["any_of"]):
+            err(w, "match any_of must be a non-empty list")
+        if "profile" in mt and mt["profile"] is not True:
+            err(w, "match profile must be true")
+        if "present" in mt and not isinstance(mt["present"], bool):
+            err(w, "match present must be true or false")
+        if kind == "file-name" and not ({"regex", "exact", "any_of"} & mt.keys()):
+            err(w, "a file-name marker needs a regex, exact or any_of match")
+    return len(markers)
+
+
 def main() -> int:
     vocab = vocabulary()
     all_ids: dict[str, str] = {}
@@ -242,12 +435,13 @@ def main() -> int:
         total_rules += len(rs["rules"])
         total_run += run
         total_passed += passed
+    n_markers = check_markers()
     for w in warnings:
         print(f"warning: {w}")
     for e in errors:
         print(f"error: {e}")
     print(
-        f"{len(dirs)} ruleset(s), {total_rules} rules, {total_passed}/{total_run} test cases passed, "
+        f"{len(dirs)} ruleset(s), {total_rules} rules, {total_passed}/{total_run} test cases passed, {n_markers} platform markers, "
         f"{len(errors)} error(s), {len(warnings)} warning(s)"
     )
     return 1 if errors else 0

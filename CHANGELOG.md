@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- New: `platforms/markers.toml`, the catalogue of platform and provenance markers (149 entries:
+  Meta, TikTok/YouTube/Snapchat/X/Pinterest/LinkedIn/Reddit, messengers, C2PA/CAWG/SEAL/IPTC, AI
+  generators, cameras, phones and apps), each with a structured location, a pattern, a privacy class
+  (sender, recipient or downloader, post, device or location) with what leaks, confidence, first and
+  last evidence dates and sources. Data only: no rule and no vocabulary entry uses it yet, because
+  FILia does not emit the field-level signals it needs. `tools/validate.py` checks it (keys, allowed
+  values, unique ids, expressions compile without look-around and match their synthetic samples,
+  dates); `tools/markers_md.py` prints the tables of FILia's docs/PLATFORM-MARKERS.md.
+
 - Vocabulary: signal `trailing:padding`, which FILia has produced since 0.1.2 for more than 4 KiB of
   zero or 0xFF bytes after an image or video, but which was missing from the list. No rule uses
   it; it is listed so `filia features` has a fixed set of columns.

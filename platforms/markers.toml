@@ -1,0 +1,4815 @@
+# Platform and provenance markers: what platforms, messengers, AI generators, cameras and apps
+# write into the images and videos they deliver.
+#
+# This is the data of FILia's catalogue; the readable page is FILia's docs/PLATFORM-MARKERS.md
+# (it explains every field and the privacy rule). Checked by tools/validate.py.
+#
+# Owner guideline (18 Dec 2026): all metadata is of interest, but the main interest is private
+# information about the SENDER or about the account that DOWNLOADS or RECEIVES the file. Markers
+# whose `privacy` is "none" are information and must never be reported as hidden data.
+#
+# This file is data only. No rule uses it yet: FILia does not emit the structured signals it
+# needs (see `signals_needed` and the page's section "What FILia would need to emit").
+# Never put real users' data here: examples and samples are placeholders.
+#
+# Fields of a [[marker]] (required unless marked optional):
+#   id               "<platform>-<short-name>", unique, permanent (like rule ids)
+#   group            meta | video-social | messengers | provenance-standards | ai-generators | devices-apps
+#   platforms        list of lower-case platform, app or tool names
+#   media            list of: image, video, audio, text, pdf, other
+#   paths            how the file got the marker, list of: upload-download, upload (read by the
+#                    platform on upload), forward, send-as-file, app-camera, upload-copy (the app's
+#                    own copy before upload), export, screenshot
+#   privacy          list, the first is the main class: identifies-sender,
+#                    identifies-recipient/downloader, identifies-post (an id the platform can resolve
+#                    to a post or upload and so to an account), device/location, none, unknown
+#   strength         (when privacy is not none/unknown) direct: the file itself names the person,
+#                    place or device; resolvable: an id that the platform (or anyone with access)
+#                    can resolve to a person or account; weak: a hint (OS, client, time, country)
+#   privacy_detail   what exactly leaks and to whom it points
+#   privacy_by       researcher (classified in the research note) or catalogue (our classification)
+#   location_text    where it is, as the research note says it
+#   example          the value as precise as the sources allow, with placeholders
+#   meaning, how_to_detect   as in the research note
+#   detection        static (one field, a static parser can check it) | static-combined (several
+#                    properties together; never conclusive alone) | needs-pixel-decoding |
+#                    not-offline (no public or offline decoder) | unknown
+#   signals_needed   what FILia would have to emit to use the marker (see the list in tools/validate.py)
+#   confidence       verified (primary source: spec, platform docs, source code, a paper that
+#                    examined real files) | secondary (blog or forum with evidence) | unverified
+#   confidence_note  the research note's wording
+#   first_seen, last_seen   (optional) "YYYY", "YYYY-MM" or "YYYY-MM-DD": the earliest and the
+#                    latest evidence that the marker is written (not the date we read it)
+#   seen_note        the research note's wording
+#   checked          the date the sources were read
+#   research_note    (optional) the note in FILia docs/research/platform-markers/
+#   sources          URLs (or citations where the note gives no URL); empty only when unverified
+#   samples          (optional, required for a regex) synthetic values the regex must match
+#   [marker.location]  structured place: `kind` plus the keys that kind needs (tools/validate.py)
+#   [marker.match]     exactly one of: regex (Rust regex syntax, no look-around), exact, any_of,
+#                      hex (byte prefix), present = true (the place exists), present = false (the
+#                      marker is an absence), profile = true (a combination of properties, see
+#                      `example`); optional `applies_to`, `note`
+
+[catalogue]
+name = "filia-platform-markers"
+version = "2026.12.1"
+updated = 2026-12-18
+page = "https://github.com/bevisalabs/FILia/blob/dev/docs/PLATFORM-MARKERS.md"
+
+[[marker]]
+id = "meta-fbmd"
+group = "meta"
+platforms = ["facebook", "instagram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "Stable Meta ID of the photo; links every copy to the Facebook/Instagram upload and so to the uploader (resolvable only by Meta). Not shown to differ per downloader (untested)"
+privacy_by = "researcher"
+location_text = "JPEG APP13 (FF ED, \"Photoshop 3.0\\0\", 8BIM 0x0404) IPTC IIM 2:40 Special Instructions"
+example = "ASCII FBMD + 2 hex (one sample 01, a 2020 commenter saw 23 everywhere) + 4 hex count *n* + (*n*+1)×8 hex. Regex ^FBMD[0-9a-f]{2}([0-9a-f]{4})(?:[0-9a-f]{8})+$. Example layout FBMD01000a<88 hex> = 98 chars. Byte form 1C 02 28 <len16> 46 42 4D 44"
+meaning = "Meta-generated content/download ID. Same value after another user re-uploads the image. Not documented by Meta. Last fields differ by retrieval method (view / download / full size). Not decoded"
+how_to_detect = "Parse APP13 → IPTC record 2, dataset 40; match regex; check count field = number of 8-hex groups − 1"
+detection = "static"
+signals_needed = ["iptc-iim"]
+confidence = "verified"
+confidence_note = "verified (presence, field); secondary (internal layout, from Krawetz plus one public 2019 sample)"
+first_seen = "2014-11"
+last_seen = "2026-07"
+seen_note = "Since about 2014-11-13 (Krawetz); seen on about half of FB images in Feb 2022; still present on FB and IG in Brave's July 2026 test"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://www.hackerfactor.com/blog/index.php?/archives/726-Facebook-Tracking.html", "https://iptc.org/news/what-does-facebook-do-with-your-photo-metadata/", "https://dustri.org/b/on-facebooks-pictures-watermarking.html", "https://hackerfactor.com/blog/index.php?/archives/948-Meta-Changes-at-Facebook.html", "https://brave.com/privacy-updates/40-remove-tracking-metadata/"]
+samples = ["FBMD01000a0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd0123abcd", "FBMD23000300000000000000000000000000000000"]
+
+[marker.location]
+kind = "iptc-iim"
+record = 2
+dataset = 40
+container = "JPEG APP13 Photoshop 3.0 8BIM 0x0404"
+
+[marker.match]
+regex = '^FBMD[0-9a-f]{2}[0-9a-f]{4}(?:[0-9a-f]{8})+$'
+
+[[marker]]
+id = "meta-otr"
+group = "meta"
+platforms = ["facebook", "instagram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "Per-upload ID; ties the file to one upload event/account (resolvable only by Meta)"
+privacy_by = "researcher"
+location_text = "JPEG APP13 IPTC IIM 2:103 Original Transmission Reference (IPTC \"Job Id\"; ExifTool OriginalTransmissionReference, string ≤32)"
+example = "Text-encoded token, looks like a unique ID, <token>; exact charset/length not published"
+meaning = "Per-upload ID: changes with every upload, unlike FBMD"
+how_to_detect = "Parse IPTC 2:103; report together with 2:40 FBMD"
+detection = "static-combined"
+signals_needed = ["iptc-iim"]
+confidence = "verified"
+confidence_note = "verified (IPTC test) / secondary (format)"
+first_seen = "2014-06"
+last_seen = "2019-07"
+seen_note = "Since 2014-06-12 (Krawetz); seen in 2019 (IPTC); often missing on Instagram (2020 comments)"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://www.hackerfactor.com/blog/index.php?/archives/726-Facebook-Tracking.html", "https://iptc.org/news/what-does-facebook-do-with-your-photo-metadata/"]
+
+[marker.location]
+kind = "iptc-iim"
+record = 2
+dataset = 103
+container = "JPEG APP13 Photoshop 3.0 8BIM 0x0404"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "meta-iptc-rights-only"
+group = "meta"
+platforms = ["facebook"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "Kept Creator/Copyright/Credit fields are names written by the photographer or uploader"
+privacy_by = "researcher"
+location_text = "IPTC IIM + EXIF"
+example = "Only Creator, Creator Job Title, Copyright Notice, Credit Line, Source, Description Writer (IIM) and Artist/Copyright (EXIF) survive. No XMP, no camera EXIF"
+meaning = "Profile of Facebook's metadata whitelist"
+how_to_detect = "IIM present with only these datasets + 2:40/2:103; no APP1 XMP; no camera EXIF"
+detection = "static-combined"
+signals_needed = ["iptc-iim", "exif-tag", "xmp-property"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2015"
+last_seen = "2019-07"
+seen_note = "Tested 2015 and 2019"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://iptc.org/news/what-does-facebook-do-with-your-photo-metadata/", "https://www.embeddedmetadata.org/social-media-test-results.php"]
+
+[marker.location]
+kind = "iptc-iim"
+record = 2
+dataset = 80
+container = "IPTC IIM 2:80 By-line, 2:85, 2:110, 2:115, 2:116, 2:122; EXIF Artist 0x013B, Copyright 0x8298"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-icc-fb-c2"
+group = "meta"
+platforms = ["facebook"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "ICC profile in APP2 ICC_PROFILE"
+example = "524-byte sRGB-like profile, desc = c2, cprt = FB (ExifTool: Profile Copyright FB)"
+meaning = "Re-encoded by Facebook; points to an upload before Nov 2021"
+how_to_detect = "Parse APP2 ICC; size 524, desc c2, cprt FB"
+detection = "static-combined"
+signals_needed = ["icc-profile"]
+confidence = "verified"
+confidence_note = "verified (profile dump, FotoForensics, sample)"
+first_seen = "2012"
+last_seen = "2021-10"
+seen_note = "About 2012?–Oct 2021"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://skia.googlesource.com/skcms/+/38f22d2df48eb721e42f9dabeaa16ad35870e355/profiles/sRGB_Facebook.icc.txt", "https://fotoforensics.com/tutorial.php?tt=icc", "https://diplograph.net/notes/webdev/color-management/use-compact-color-profiles", "https://hackerfactor.com/blog/index.php?/archives/948-Meta-Changes-at-Facebook.html"]
+
+[marker.location]
+kind = "icc"
+field = "desc"
+container = "JPEG APP2 ICC_PROFILE"
+
+[marker.match]
+exact = "c2"
+
+[[marker]]
+id = "meta-icc-urgb"
+group = "meta"
+platforms = ["facebook", "instagram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "ICC profile in APP2"
+example = "456-byte CC0 profile sRGB-v2-micro, desc uRGB"
+meaning = "Facebook re-encode since 2021-10-13; few other tools use it, so a weak-to-medium Facebook signal"
+how_to_detect = "ICC size 456 and desc uRGB (on its own, only a hint)"
+detection = "static-combined"
+signals_needed = ["icc-profile"]
+confidence = "secondary"
+confidence_note = "secondary (single analyst, consistent with forum)"
+first_seen = "2021-10-13"
+last_seen = "2025-08"
+seen_note = "Since 2021-10-13; last seen Feb 2022 (source) and Aug 2025 (forum)"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://hackerfactor.com/blog/index.php?/archives/948-Meta-Changes-at-Facebook.html", "https://cdn.jsdelivr.net/npm/photostructure@2026.9.6/data/icc/readme.md"]
+
+[marker.location]
+kind = "icc"
+field = "desc"
+container = "JPEG APP2 ICC_PROFILE"
+
+[marker.match]
+exact = "uRGB"
+
+[[marker]]
+id = "meta-jpeg-encoder"
+group = "meta"
+platforms = ["facebook", "instagram", "threads"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "JPEG quantisation tables, SOF2 progressive, Huffman tables"
+example = "4:2:0; QF about 71–85 (Annex K estimate, 2018); probably progressive with mozjpeg scan script and non-Annex-K (ImageMagick/Robidoux) tables; since 2024 possibly jpegli tables"
+meaning = "Meta server re-encode"
+how_to_detect = "Compare DQT with mozjpeg set 3 scaled tables and jpegli tables; check SOF2 + scan count; 4:2:0"
+detection = "static-combined"
+signals_needed = ["jpeg-coding"]
+confidence = "unverified"
+confidence_note = "verified (2018 parameters; mozjpeg/jpegli use per Meta) / unverified (which tables today)"
+first_seen = "2018"
+last_seen = "2024"
+seen_note = "2018 values; encoder change 2024"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://arxiv.org/pdf/1810.02062", "https://aomedia.org/docs/ICIP-2024-Adopting-Modern-Image-Codecs-at-Scale.pdf", "https://github.com/mozilla/mozjpeg"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT, SOF2, scan script"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-size-limits"
+group = "meta"
+platforms = ["facebook", "instagram", "threads", "messenger"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "image dimensions"
+example = "FB long side ≤2048 (HQ) / ≤960 (LQ) (2016–2018); iOS FB 960×720 (2020/21); IG width ≤1080 (aspect 1.91:1–4:5); Threads ≤4096×4096, sRGB; Messenger HD ≤4096, default about 2048 (2024)"
+meaning = "Supporting evidence only"
+how_to_detect = "Dimensions + other markers; never alone"
+detection = "static-combined"
+signals_needed = ["dimensions"]
+confidence = "verified"
+confidence_note = "verified (papers, Threads API) / secondary (IG help, Messenger 4K)"
+first_seen = "2016"
+last_seen = "2024-04"
+seen_note = "Various, see source"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://developers.facebook.com/docs/threads/overview", "https://help.instagram.com/1631821640426723", "https://about.fb.com/news/2024/04/hd-photos-shared-albums-and-more-on-messenger/"]
+
+[marker.location]
+kind = "dimensions"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-fname-cdn"
+group = "meta"
+platforms = ["facebook", "instagram"]
+media = ["image", "video"]
+paths = ["upload-download"]
+privacy = ["identifies-post", "identifies-sender"]
+strength = "resolvable"
+privacy_detail = "Photo, album or object IDs resolvable to the post and account; pre-2012 names contain the uploader profile ID (identifies-sender)"
+privacy_by = "researcher"
+location_text = "file name pattern"
+example = "<digits>_<digits>_<digits>_n.jpg (also _o original, _s square); .mp4 analogue for video. Pre-July-2012 Facebook names had 5 fields, the 3rd being the profile ID"
+meaning = "Downloaded from FB/IG CDN. Fields are object/album IDs; since about 2021 the first number seems to be an offset timestamp (not confirmed)"
+how_to_detect = "Regex ^\\d+_\\d+_\\d+_[nos]\\.(jpe?g|mp4|webp|heic)$ (5 fields: old FB)"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (paper, 2016) / secondary (meaning)"
+first_seen = "2012"
+last_seen = "2022-02"
+seen_note = "2012– ; seen 2016 (Giudice), 2022 (Krawetz)"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://arxiv.org/pdf/1610.06347", "https://hackerfactor.com/blog/index.php?/archives/948-Meta-Changes-at-Facebook.html"]
+samples = ["123456789_1234567890123456_1234567890123456789_n.jpg", "12345_123456789012_1234567_1234567_12_n.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^\d+_\d+_\d+(?:_\d+_\d+)?_[nos]\.(?:jpe?g|mp4|webp|heic)$'
+
+[[marker]]
+id = "meta-ig-p3"
+group = "meta"
+platforms = ["instagram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "None (only shows the downloading client had a wide-gamut display)"
+privacy_by = "researcher"
+location_text = "ICC profile"
+example = "Display P3 profile on wide-gamut uploads served to wide-gamut clients; sRGB otherwise"
+meaning = "Not a marker by itself; explains a P3 profile on an IG file"
+how_to_detect = "ICC desc \"Display P3\" + other IG markers"
+detection = "static-combined"
+signals_needed = ["icc-profile"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2017-01"
+last_seen = "2017-01"
+seen_note = "Since Jan 2017"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://instagram-engineering.com/bringing-wide-color-to-instagram-5a5481802d7d"]
+samples = ["Display P3"]
+
+[marker.location]
+kind = "icc"
+field = "desc"
+container = "JPEG APP2 ICC_PROFILE"
+
+[marker.match]
+regex = 'Display P3'
+
+[[marker]]
+id = "meta-ultrahdr"
+group = "meta"
+platforms = ["instagram", "threads"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Weak: HDR-capable capture device only"
+privacy_by = "researcher"
+location_text = "MPF APP2 + XMP hdrgm: (Ultra HDR / JPEG_R) secondary gain-map JPEG appended"
+example = "Second JPEG after the primary EOI, referenced by MPF"
+meaning = "HDR photo; a legitimate \"data after EOI\". Must not be flagged as appended payload"
+how_to_detect = "Parse MPF; check the 2nd image is a gain map (XMP hdrgm:Version)"
+detection = "static"
+signals_needed = ["xmp-property", "trailer"]
+confidence = "verified"
+confidence_note = "verified (Meta rollout) / unverified (survives download)"
+first_seen = "2024-03-26"
+last_seen = "2024-03-26"
+seen_note = "Since 2024-03-26"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://engineering.fb.com/2024/03/26/android/instagram-threads-hdr-photos/", "https://aomedia.org/docs/ICIP-2024-Adopting-Modern-Image-Codecs-at-Scale.pdf"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.adobe.com/hdr-gain-map/1.0/"
+property = "hdrgm:Version"
+container = "primary JPEG; gain map is a second JPEG after EOI indexed by MPF APP2"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "meta-video-lavf"
+group = "meta"
+platforms = ["facebook", "instagram", "messenger"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "MP4 moov/udta/meta/ilst/©too (ffprobe encoder) + ftyp + hdlr"
+example = "ftyp isom, minor 512, compatible isom iso2 avc1 mp41; hdlr name VideoHandler/SoundHandler; ©too = Lavf56.40.101 / Lavf57.71.100 (about 2019), Lavf58.20.100 (2020/21); likely Lavf62.x after 2026 [unverified]"
+meaning = "FFmpeg-based Meta transcode"
+how_to_detect = "Box parse; match brand set + handler + Lavf. Caution: a downloader remux writes its own Lavf (gallery-dl: Lavf61/62)"
+detection = "static-combined"
+signals_needed = ["bmff-metadata", "bmff-sample-entry", "bmff-handler"]
+confidence = "verified"
+confidence_note = "verified (papers)"
+first_seen = "2019"
+last_seen = "2021"
+seen_note = "2019–2021 data; 2025 downloader example"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://arxiv.org/pdf/2402.06661", "https://arxiv.org/pdf/2304.03848", "https://github.com/mikf/gallery-dl/issues/8078"]
+samples = ["Lavf58.20.100", "Lavf57.71.100"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta/ilst/©too"
+key = "encoder"
+
+[marker.match]
+regex = '^Lavf5[6-8]\.\d+\.\d+$'
+
+[[marker]]
+id = "meta-fb-video-title"
+group = "meta"
+platforms = ["facebook"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "Post or video number, resolvable to the uploading account"
+privacy_by = "researcher"
+location_text = "MP4 title tag (\"Movie name\", ©nam)"
+example = "<post/video number>"
+meaning = "Links file to a Facebook post"
+how_to_detect = "Read ©nam; numeric only"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (one paper), exact box unverified"
+first_seen = "2020"
+last_seen = "2021"
+seen_note = "2020/21 app versions"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://arxiv.org/pdf/2304.03848"]
+samples = ["1234567890123456"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta/ilst/©nam"
+key = "title"
+
+[marker.match]
+regex = '^\d+$'
+
+[[marker]]
+id = "meta-wa-beam"
+group = "meta"
+platforms = ["whatsapp"]
+media = ["video"]
+paths = ["upload-download", "forward"]
+privacy = ["none"]
+privacy_detail = "None (16-byte payload not decoded; per-file content unknown)"
+privacy_by = "researcher"
+location_text = "MP4 top-level atom beam between ftyp and moov"
+example = "24-byte box 00 00 00 18 'beam' <16 bytes>; content not decoded. ExifTool notes \"beam – 16 bytes found in an iPhone video\" (not parsed)"
+meaning = "File went through WhatsApp (sending client). Strong, specific marker"
+how_to_detect = "Top-level box walk; four-CC beam (lower case per paper and ExifTool; one thesis printed \"BEAM\")"
+detection = "static"
+signals_needed = ["bmff-box"]
+confidence = "verified"
+confidence_note = "verified (two independent studies)"
+first_seen = "2019"
+last_seen = "2020-12"
+seen_note = "Seen 2019–2020 (WhatsApp 2.19.x / 2.20.x); current state unverified"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://people.duke.edu/~ng46/El-Ali/WhattsApp%20File%20Analysis%20-%20Simon%20Jerome%20Victor%202020.pdf", "https://arxiv.org/pdf/2402.06661"]
+
+[marker.location]
+kind = "bmff-box"
+path = "beam"
+note = "top level, between ftyp and moov, 24 bytes"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "meta-wa-video-profile"
+group = "meta"
+platforms = ["whatsapp"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Weak: sender OS (iOS \"Core Media\" vs Android)"
+privacy_by = "researcher"
+location_text = "ftyp + hdlr + colr + encoder settings"
+example = "ftyp mp42, minor 0 (MP4 input) / 1 (MOV input), compatible mp41 mp42 isom; colr nclx; no Lavf; iOS-sent: handler \"Core Media Video\", Baseline@L3.1 848×480 (2020/21); HD 720p since 2023"
+meaning = "WhatsApp transcode / re-wrap"
+how_to_detect = "Box parse; combine with beam"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry", "bmff-handler"]
+confidence = "verified"
+confidence_note = "verified (papers)"
+first_seen = "2019"
+last_seen = "2023-08"
+seen_note = "2019–2023"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://arxiv.org/pdf/2402.06661", "https://arxiv.org/pdf/2304.03848"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "ftyp brands, hdlr name, colr"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-wa-jpeg"
+group = "meta"
+platforms = ["whatsapp"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Weak: sender used a phone (progressive) or desktop/web (baseline)"
+privacy_by = "researcher"
+location_text = "JPEG header: APP0 JFIF 1.01, density units 0, 1×1; no APP1/EXIF; 4:2:0; SOF2 progressive (mobile sender) or SOF0 baseline (desktop/web sender)"
+example = "FF D8 FF E0 00 10 4A 46 49 46 00 01 01 00 00 01 00 01 (expected bytes for v1.01, units 0, 1×1; the thesis shows the first 12 bytes)"
+meaning = "WhatsApp re-encode; the SOF type tells mobile vs desktop sender"
+how_to_detect = "Header bytes + no EXIF + dimension (1600 long side standard / ≤4096 HD)"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (2020) / unverified (current tables)"
+first_seen = "2016"
+last_seen = "2023-08"
+seen_note = "2020 test; HD since 2023"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://www.ucdenver.edu/docs/librariesprovider27/ncmf-docs/theses/risemberg_thesis_spring2020.pdf", "https://arxiv.org/pdf/1610.06347", "https://arxiv.org/pdf/2304.03848"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "APP0 JFIF header, SOF0/SOF2, DQT, no APP1"
+
+[marker.match]
+hex = "FFD8FFE000104A4649460001010000010001"
+
+[[marker]]
+id = "meta-wa-fname"
+group = "meta"
+platforms = ["whatsapp"]
+media = ["image", "video"]
+paths = ["upload-download"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "Receive date/time and a per-device counter of the receiving phone; desktop names carry the send time"
+privacy_by = "researcher"
+location_text = "file name pattern"
+example = "Android IMG-YYYYMMDD-WA####.jpg (receive date + counter); video VID-YYYYMMDD-WA####.mp4 [video unverified]; Desktop/Web WhatsApp Image YYYY-MM-DD at H.MM.SS AM/PM.jpeg; Web right-click: UUID v4; iOS: 4 upper-case letters + 4 digits; extension becomes .jpeg"
+meaning = "Received via WhatsApp; the date is receive/send time"
+how_to_detect = "Regex on name (weak: names are easy to change)"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (image), unverified (VID)"
+first_seen = "2016"
+last_seen = "2020"
+seen_note = "2016, 2020"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://www.ucdenver.edu/docs/librariesprovider27/ncmf-docs/theses/risemberg_thesis_spring2020.pdf", "https://arxiv.org/pdf/1610.06347"]
+samples = ["IMG-20261218-WA0001.jpg", "VID-20261218-WA0002.mp4", "WhatsApp Image 2026-12-18 at 9.05.03 PM.jpeg", "WhatsApp Image 2026-12-18 at 21.05.03.jpeg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^(?:(?:IMG|VID)-\d{8}-WA\d{4}\.(?:jpe?g|mp4)|WhatsApp (?:Image|Video) \d{4}-\d{2}-\d{2} at \d{1,2}\.\d{2}\.\d{2}(?: [AP]M)?(?: \(\d+\))?\.(?:jpeg|mp4))$'
+
+[[marker]]
+id = "meta-wa-sticker-exif"
+group = "meta"
+platforms = ["whatsapp"]
+media = ["image"]
+paths = ["export", "forward"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "Pack publisher/name are free text, often a person or handle"
+privacy_by = "researcher"
+location_text = "WebP EXIF chunk containing JSON"
+example = "{\"sticker-pack-id\":\"<id>\",\"sticker-pack-name\":\"<name>\",\"sticker-pack-publisher\":\"<publisher>\",\"emojis\":[…]}; 512×512"
+meaning = "WhatsApp sticker; the JSON is benign but is free text (may carry anything)"
+how_to_detect = "RIFF/WebP chunk walk; EXIF chunk with JSON keys; flag oversize or non-JSON content"
+detection = "static"
+signals_needed = ["chunk-id", "exif-tag"]
+confidence = "secondary"
+confidence_note = "secondary"
+last_seen = "2026"
+seen_note = "Unknown, still in use"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://github.com/WhatsApp/stickers/blob/main/Android/README.md", "https://gist.github.com/AlenVelocity/b59f2700590e0c553e9a2778b6230dd7"]
+samples = ["{\"sticker-pack-id\":\"<id>\",\"sticker-pack-name\":\"<name>\",\"sticker-pack-publisher\":\"<publisher>\",\"emojis\":[]}"]
+
+[marker.location]
+kind = "riff-chunk"
+chunk = "EXIF"
+note = "WebP sticker; EXIF holds JSON"
+
+[marker.match]
+regex = '"sticker-pack-(?:id|name|publisher)"'
+
+[[marker]]
+id = "meta-ai-dst"
+group = "meta"
+platforms = ["meta-ai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "XMP Iptc4xmpExt:DigitalSourceType"
+example = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+meaning = "Generated by Meta AI (Meta uses XMP, not C2PA)"
+how_to_detect = "XMP parse"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified (IPTC examined a file)"
+first_seen = "2024-02"
+last_seen = "2026-03"
+seen_note = "Since about Feb 2024; still in 2026"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://iptc.org/?p=6867", "https://iptc.org/news/ai-disclosure-on-social-media-a-work-in-progress/"]
+samples = ["http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+property = "Iptc4xmpExt:DigitalSourceType"
+
+[marker.match]
+regex = '^https?://cv\.iptc\.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia$'
+
+[[marker]]
+id = "meta-ai-visible"
+group = "meta"
+platforms = ["meta-ai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "visible mark in pixels, bottom left"
+example = "\"Imagined with AI\"-style label"
+meaning = "AI image"
+how_to_detect = "needs pixel decoding (OCR/template)"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2023-12"
+last_seen = "2023-12"
+seen_note = "Dec 2023–"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://techcrunch.com/2023/12/06/meta-launches-a-standalone-ai-powered-image-generator/"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-ai-invisible-wm"
+group = "meta"
+platforms = ["meta-ai", "facebook", "instagram"]
+media = ["image", "video"]
+paths = ["export", "upload-download"]
+privacy = ["unknown"]
+privacy_detail = "Payload not published; could carry account or session data; not readable offline"
+privacy_by = "researcher"
+location_text = "invisible watermark in pixels (Content Seal / custom; video via FFmpeg filter)"
+example = "Payload not published (research models: 32–1024 bits)"
+meaning = "Provenance/AI mark"
+how_to_detect = "Not detectable offline (no public detector for the production key); open research models do not read it"
+detection = "not-offline"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified (Meta statements)"
+first_seen = "2023-12"
+last_seen = "2025-11"
+seen_note = "Images announced Dec 2023 / Feb 2024; video Nov 2025"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://about.fb.com/news/2024/02/labeling-ai-generated-images-on-facebook-instagram-and-threads/", "https://engineering.fb.com/2025/11/04/video-engineering/video-invisible-watermarking-at-scale/", "https://raw.githubusercontent.com/facebookresearch/content-seal/main/README.md"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "meta-c2pa-stripped"
+group = "meta"
+platforms = ["facebook", "instagram"]
+media = ["image", "video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "absence of APP11 JUMBF / C2PA uuid box"
+example = "C2PA read on upload for \"AI info\", reportedly not kept in the delivered file"
+meaning = "Absence is normal, not suspicious"
+how_to_detect = "—"
+detection = "static-combined"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary (forums, guides); no Meta statement"
+first_seen = "2024"
+last_seen = "2026"
+seen_note = "2024–2026"
+checked = 2026-12-18
+research_note = "meta.md"
+sources = ["https://techcrunch.com/2024/07/01/meta-changes-its-label-from-made-with-ai-to-ai-info-to-indicate-use-of-ai-in-photos/", "https://community.adobe.com/questions-712/content-credentials-and-social-media-1130519"]
+
+[marker.location]
+kind = "absence"
+what = "C2PA manifest store (APP11 JUMBF, BMFF uuid)"
+
+[marker.match]
+present = false
+
+[[marker]]
+id = "tiktok-vid-comment"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "TikTok video id of one public post; looking it up on TikTok shows the post and the creator's account. Not tied to the downloading account (30 round trips in the 2026 paper)"
+privacy_by = "catalogue"
+location_text = "MP4 moov/udta/meta: ilst ©cmt or mdta key comment (FFmpeg writes mdta keys when use_metadata_tags is set, which the custom keys below imply); ExifTool Comment"
+example = "^vid:v[0-9a-z]{31}$, e.g. vid:v24044gl0000<20 chars>; prefix v24044gl0000 in all 2025 samples"
+meaning = "TikTok video ID; links the file to one public post"
+how_to_detect = "parse udta/meta (both ilst and keys); regex"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper, 30 cases); exact box: secondary (inferred from FFmpeg)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025 samples; paper 2026"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["vid:v24044gl0000aaaaaaaaaaaaaaaaaaaa"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta (ilst ©cmt or mdta key comment)"
+key = "comment"
+
+[marker.match]
+regex = '^vid:v[0-9a-z]{31}$'
+
+[[marker]]
+id = "tiktok-ios-filename"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "The same TikTok video id as the comment, in the name of an iOS-saved download; resolves to the post and the creator"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "v[0-9a-z]{31}.mp4 (= Comment without vid:)"
+meaning = "iOS saved TikTok download"
+how_to_detect = "file name regex; cross-check with Comment"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["v24044gl0000bbbbbbbbbbbbbbbbbbbb.mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^v[0-9a-z]{31}\.mp4$'
+
+[[marker]]
+id = "tiktok-lavf-encoder"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "ExifTool Encoder (©too or mdta encoder)"
+example = "Lavf58.76.100"
+meaning = "TikTok's server remux/encode"
+how_to_detect = "string compare; Info only, version will change"
+detection = "static-combined"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta (©too or mdta encoder)"
+key = "encoder"
+
+[marker.match]
+exact = "Lavf58.76.100"
+
+[[marker]]
+id = "tiktok-aigc-info"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "MP4 mdta key aigc_info (ExifTool \"Aigc Info\")"
+example = "{\"aigc_label_type\":0}; 1 presumably = AI"
+meaning = "TikTok AI-label status"
+how_to_detect = "parse keys; JSON"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper); meaning of 1: unverified"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025 (10/30 files)"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["{\"aigc_label_type\":0}"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/meta/keys"
+key = "aigc_info"
+
+[marker.match]
+regex = '^\{"aigc_label_type":\s*\d+\}$'
+
+[[marker]]
+id = "tiktok-vid-md5"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "weak"
+privacy_detail = "A TikTok-internal MD5 of the video; it can link copies of the same post on TikTok's side, nothing about the downloader"
+privacy_by = "catalogue"
+location_text = "MP4 mdta key vid_md5"
+example = "[0-9a-f]{32}"
+meaning = "MD5 fingerprint of the video (TikTok-internal)"
+how_to_detect = "parse keys; 32 hex → whitelist, don't flag as hidden data"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["0123456789abcdef0123456789abcdef"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/meta/keys"
+key = "vid_md5"
+
+[marker.match]
+regex = '^[0-9a-f]{32}$'
+
+[[marker]]
+id = "tiktok-download-profile"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "ftyp + streams"
+example = "major isom, minor 0x200; H.264 CABAC 4 refs ~30 fps; AAC-LC 44.1 kHz stereo 128 kbit/s; rotation 0"
+meaning = "TikTok download transcode profile"
+how_to_detect = "ftyp + avcC/esds + tkhd matrix"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "ftyp isom minor 0x200, avcC, esds, tkhd matrix"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "tiktok-upload-artwork"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-copy"]
+privacy = ["none"]
+privacy_detail = "List of editing effects used; no person or device named (our reading of the paper)"
+privacy_by = "catalogue"
+location_text = "ExifTool Artwork (exact atom not given; likely keys/ilst)"
+example = "{\"data\":{\"product\":\"tiktok\",\"editingEffectsList\":[…]}} incl. effectId, containAIGCEffect, prop_list (base64)"
+meaning = "file prepared by TikTok iOS app"
+how_to_detect = "parse; JSON with \"product\":\"tiktok\""
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper); atom: unverified"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["{\"data\":{\"product\":\"tiktok\",\"editingEffectsList\":[]}}"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta or moov/meta (exact atom unverified)"
+key = "Artwork (ExifTool)"
+
+[marker.match]
+regex = '"product"\s*:\s*"tiktok"'
+
+[[marker]]
+id = "tiktok-upload-information"
+group = "video-social"
+platforms = ["tiktok", "douyin"]
+media = ["video"]
+paths = ["upload-copy"]
+privacy = ["none"]
+privacy_detail = "Effect list and publish data of the app; content of met_publish_data not analysed, re-check in the TikTok test"
+privacy_by = "catalogue"
+location_text = "ExifTool Information"
+example = "JSON with \"product\":\"aweme\", met_publish_data, effect_list"
+meaning = "file prepared by TikTok Android app (aweme = Douyin backend name)"
+how_to_detect = "parse; JSON"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["{\"product\":\"aweme\",\"effect_list\":[]}"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta or moov/meta (exact atom unverified)"
+key = "Information (ExifTool)"
+
+[marker.match]
+regex = '"product"\s*:\s*"aweme"'
+
+[[marker]]
+id = "tiktok-upload-description"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-copy"]
+privacy = ["device/location"]
+strength = "direct"
+privacy_detail = "The sender's phone model (userDevice), OS version, gallery import path with the media index, an MD5, resolution and duration"
+privacy_by = "catalogue"
+location_text = "ExifTool Description"
+example = "JSON array: userDevice (model), system, importPath (content://media/external/video/media/<n>), MD5, videoResolution, isRecord, isCropped"
+meaning = "upload copy; device model"
+how_to_detect = "parse; JSON"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["[{\"userDevice\":\"<model>\",\"system\":\"<os>\"}]"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta or moov/meta (exact atom unverified)"
+key = "Description (ExifTool)"
+
+[marker.match]
+regex = '"userDevice"'
+
+[[marker]]
+id = "tiktok-upload-copyright"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-copy"]
+privacy = ["unknown"]
+privacy_detail = "32-hex value in Copyright; may be a per-file id (purpose unknown)"
+privacy_by = "catalogue"
+location_text = "ExifTool Copyright (cprt/©cpy)"
+example = "[0-9a-f]{32}"
+meaning = "internal hash/ID, not a licence"
+how_to_detect = "regex; whitelist"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+samples = ["fedcba9876543210fedcba9876543210"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta (cprt or ©cpy)"
+key = "Copyright"
+
+[marker.match]
+regex = '^[0-9a-f]{32}$'
+
+[[marker]]
+id = "tiktok-bytevehwavc"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-copy"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Says the upload copy was made on Android"
+privacy_by = "catalogue"
+location_text = "ExifTool Encoder"
+example = "bytevehwavc"
+meaning = "ByteDance hardware AVC encoder"
+how_to_detect = "string"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified (paper)"
+first_seen = "2025"
+last_seen = "2025"
+seen_note = "2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://ceur-ws.org/Vol-4329/paper2.pdf"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta (©too or mdta encoder)"
+key = "encoder"
+
+[marker.match]
+exact = "bytevehwavc"
+
+[[marker]]
+id = "tiktok-bytevc1"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "codec"
+example = "H.265 stream labelled bytevc1 by the API"
+meaning = "ByteDance HEVC encode; \"no-watermark\" downloads may be HEVC"
+how_to_detect = "codec id in stsd (hvc1/hev1) + other TikTok markers"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry"]
+confidence = "verified"
+confidence_note = "verified (yt-dlp source)"
+last_seen = "2026-12"
+seen_note = "2026"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/tiktok.py"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "stsd hvc1/hev1"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "tiktok-visible-watermark"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "The creator's @handle drawn into the frames of the in-app saved copy"
+privacy_by = "catalogue"
+location_text = "pixels"
+example = "TikTok logo + @handle overlay"
+meaning = "in-app \"Save video\" copy"
+how_to_detect = "needs pixel decoding"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "secondary"
+confidence_note = "secondary"
+last_seen = "2026"
+seen_note = "ongoing"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/yt-dlp/yt-dlp/blob/master/yt_dlp/extractor/tiktok.py"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "tiktok-c2pa"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["image", "video"]
+paths = ["export", "upload-download"]
+privacy = ["unknown"]
+privacy_detail = "A TikTok-signed manifest could name the creator; announced, not yet seen in downloaded files"
+privacy_by = "catalogue"
+location_text = "C2PA manifest (JUMBF APP11 / MP4 uuid D8FEC3D6-…)"
+example = "TikTok-signed manifest"
+meaning = "TikTok-made AI content"
+how_to_detect = "C2PA parser"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "unverified"
+confidence_note = "unverified (platform claim only)"
+first_seen = "2024-05-09"
+last_seen = "2024-05-09"
+seen_note = "announced 2024-05-09; not seen in 2025 study"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://newsroom.tiktok.com/advancing-ai-transparency-and-literacy"]
+
+[marker.location]
+kind = "c2pa"
+field = "manifest store"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "tiktok-invisible-wm"
+group = "video-social"
+platforms = ["tiktok"]
+media = ["image", "video"]
+paths = ["export", "upload-download"]
+privacy = ["unknown"]
+privacy_detail = "Proprietary watermark 'that only we can read'; payload unknown"
+privacy_by = "catalogue"
+location_text = "invisible watermark in pixels"
+example = "proprietary"
+meaning = "TikTok AI-tool content or C2PA-tagged uploads"
+how_to_detect = "not detectable offline"
+detection = "not-offline"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified (announcement); algorithm unknown"
+first_seen = "2025-11-19"
+last_seen = "2025-11-19"
+seen_note = "announced 2025-11-19"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://newsroom.tiktok.com/more-ways-to-spot-shape-and-understand-ai-content"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "cn-aigc-implicit-label"
+group = "video-social"
+platforms = ["douyin", "capcut"]
+media = ["image", "video"]
+paths = ["export", "upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "ContentProducer and ContentPropagator name the services; ProduceID and PropagateID are per-item ids that the generating or posting service can resolve to the account"
+privacy_by = "catalogue"
+location_text = "XMP namespace http://www.tc260.org.cn/ns/AIGC/1.0/; for video a metadata value starting AIGC= (Alibaba)"
+example = "JSON keys Label, ContentProducer, ProduceID, ReservedCode1, ContentPropagator, PropagateID, ReservedCode2"
+meaning = "legally required AI label in China"
+how_to_detect = "parse XMP / container metadata for the namespace or AIGC key"
+detection = "static"
+signals_needed = ["xmp-property", "bmff-metadata"]
+confidence = "secondary"
+confidence_note = "secondary (international TikTok: unverified)"
+first_seen = "2025-09-01"
+last_seen = "2026-12"
+seen_note = "since 2025-09-01"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://help.aliyun.com/zh/sase/getting-started/aigc-video-logo-add-guide", "https://www.sidley.com/en/-/media/resource-pages/ai-monitor/20250314-china-standard-gb-454382025-labeling-method-for-content-generated-by-ai.pdf"]
+samples = ["{\"Label\":\"1\",\"ContentProducer\":\"<service>\",\"ProduceID\":\"<id>\"}"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://www.tc260.org.cn/ns/AIGC/1.0/"
+property = "AIGC"
+note = "video: a metadata value starting AIGC="
+
+[marker.match]
+regex = '"(?:ContentProducer|ProduceID|ContentPropagator|PropagateID)"'
+
+[[marker]]
+id = "youtube-google-hdlr"
+group = "video-social"
+platforms = ["youtube", "google-photos"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Only the transcode date"
+privacy_by = "catalogue"
+location_text = "MP4 trak/mdia/hdlr name (ExifTool HandlerDescription, MediaInfo Title)"
+example = "ISO Media file produced by Google Inc. Created on: MM/DD/YYYY."
+meaning = "Google transcoder output; date = transcode date"
+how_to_detect = "parse hdlr name; regex"
+detection = "static"
+signals_needed = ["bmff-handler"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2020"
+last_seen = "2024-10"
+seen_note = "seen 2020–2024"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://forum.selur.net/thread-3916.html"]
+samples = ["ISO Media file produced by Google Inc. Created on: 12/18/2026."]
+
+[marker.location]
+kind = "bmff-handler"
+path = "moov/trak/mdia/hdlr"
+
+[marker.match]
+regex = '^ISO Media file produced by Google Inc\. Created on: \d{2}/\d{2}/\d{4}\.$'
+
+[[marker]]
+id = "youtube-ytdlp-comment"
+group = "video-social"
+platforms = ["yt-dlp"]
+media = ["video", "audio"]
+paths = ["upload-download"]
+privacy = ["identifies-post", "identifies-sender"]
+strength = "direct"
+privacy_detail = "The page URL of the source post (resolves to the uploader) and, in artist, the uploader's name; nothing about who downloaded it"
+privacy_by = "catalogue"
+location_text = "©cmt/purl (MP4), COMMENT/PURL (MKV)"
+example = "https://www.youtube.com/watch?v=<11-char id> (any site URL)"
+meaning = "downloaded with yt-dlp from that page"
+how_to_detect = "parse ilst; URL regex"
+detection = "static"
+signals_needed = ["bmff-metadata", "matroska-info"]
+confidence = "verified"
+confidence_note = "verified (source)"
+last_seen = "2026-12"
+seen_note = "current"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/yt-dlp/yt-dlp (yt_dlp/postprocessor/ffmpeg.py, master 2026-12-18)"]
+samples = ["https://www.youtube.com/watch?v=AAAAAAAAAAA"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta/ilst (©cmt, purl, ©ART)"
+key = "comment"
+
+[marker.match]
+regex = '^https?://\S+$'
+
+[[marker]]
+id = "youtube-ytdlp-filename"
+group = "video-social"
+platforms = ["yt-dlp"]
+media = ["video", "audio", "image"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "The video id in brackets resolves to the post and the uploader"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "<title> [<id>].<ext>; YouTube id [A-Za-z0-9_-]{11}"
+meaning = "yt-dlp default name"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (source)"
+last_seen = "2026-12"
+seen_note = "current"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/yt-dlp/yt-dlp (yt_dlp/utils/_utils.py DEFAULT_OUTTMPL, master 2026-12-18)"]
+samples = ["Some title [AAAAAAAAAAA].mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^.+ \[[A-Za-z0-9_-]{11}\]\.[A-Za-z0-9]+$'
+
+[[marker]]
+id = "ytdlp-xattrs"
+group = "video-social"
+platforms = ["yt-dlp"]
+media = ["video", "audio", "image"]
+paths = ["upload-download"]
+privacy = ["identifies-post", "identifies-sender"]
+strength = "direct"
+privacy_detail = "Source page URL and the uploader (dublincore contributor) in extended attributes of the file"
+privacy_by = "catalogue"
+location_text = "filesystem xattrs"
+example = "user.xdg.referrer.url, user.dublincore.title/date/contributor/description/format"
+meaning = "source page and uploader"
+how_to_detect = "read xattrs (often lost on copy)"
+detection = "static"
+signals_needed = ["xattr"]
+confidence = "verified"
+confidence_note = "verified (source)"
+last_seen = "2026-12"
+seen_note = "current"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/yt-dlp/yt-dlp (yt_dlp/postprocessor/xattrpp.py, master 2026-12-18)"]
+
+[marker.location]
+kind = "xattr"
+name = "user.xdg.referrer.url"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "google-spherical-uuid"
+group = "video-social"
+platforms = ["youtube"]
+media = ["video"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "moov/trak/uuid ffcc8263-f855-4a93-8814-587a02521fdd (V1); sv3d,st3d,proj (V2)"
+example = "XMP with GSpherical: namespace"
+meaning = "360°/VR video metadata"
+how_to_detect = "box type/UUID whitelist"
+detection = "static"
+signals_needed = ["bmff-box"]
+confidence = "verified"
+confidence_note = "verified (spec)"
+first_seen = "2015"
+last_seen = "2026-12"
+seen_note = "2015 → now"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/google/spatial-media/blob/master/docs/spherical-video-rfc.md"]
+
+[marker.location]
+kind = "bmff-box"
+path = "moov/trak/uuid"
+uuid = "ffcc8263-f855-4a93-8814-587a02521fdd"
+note = "V2: sv3d, st3d, proj"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "google-ilst-gs"
+group = "video-social"
+platforms = ["youtube"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["unknown"]
+privacy_detail = "GoogleHostHeader and GooglePingURL may have carried request or session data; historical, contents unknown"
+privacy_by = "catalogue"
+location_text = "MP4 ilst atoms gshh,gspm,gspu,gssd,gsst,gstd"
+example = "strings"
+meaning = "Google host header, ping URL, start time, track duration"
+how_to_detect = "parse ilst"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified that ExifTool defines them; current use unverified"
+seen_note = "historical"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/exiftool/exiftool (lib/Image/ExifTool/QuickTime.pm, 13.69)"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta/meta/ilst"
+key = "gshh, gspm, gspu, gssd, gsst, gstd"
+
+[marker.match]
+any_of = ["gshh", "gspm", "gspu", "gssd", "gsst", "gstd"]
+
+[[marker]]
+id = "youtube-synthid"
+group = "video-social"
+platforms = ["youtube"]
+media = ["video"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "SynthID payload is not public"
+privacy_by = "catalogue"
+location_text = "invisible watermark in pixels"
+example = "SynthID"
+meaning = "Google-AI-generated"
+how_to_detect = "not detectable offline"
+detection = "not-offline"
+signals_needed = []
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2024-09"
+last_seen = "2025-02"
+seen_note = "2024-09 → now"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://blog.youtube/news-and-events/veo-2-shorts/"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "youtube-webm-writer"
+group = "video-social"
+platforms = ["youtube"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "Matroska MuxingApp/WritingApp"
+example = "google/video-file"
+meaning = "YouTube WebM"
+how_to_detect = "parse EBML Info"
+detection = "static"
+signals_needed = ["matroska-info"]
+confidence = "unverified"
+confidence_note = "unverified (memory)"
+seen_note = "—"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = []
+
+[marker.location]
+kind = "matroska"
+element = "Info/MuxingApp, Info/WritingApp"
+
+[marker.match]
+exact = "google/video-file"
+
+[[marker]]
+id = "snap-handler"
+group = "video-social"
+platforms = ["snapchat"]
+media = ["video"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Says only 'recorded with Snapchat on Android'"
+privacy_by = "catalogue"
+location_text = "MP4 hdlr names"
+example = "Snap Video, Snap Audio; ftyp mp42 / isom,mp42"
+meaning = "recorded with Snapchat's in-app camera on Android"
+how_to_detect = "parse hdlr"
+detection = "static"
+signals_needed = ["bmff-handler"]
+confidence = "verified"
+confidence_note = "verified (thesis), possibly outdated"
+first_seen = "2020"
+last_seen = "2021"
+seen_note = "Snapchat 11.15 (2020/21)"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://www.ucdenver.edu/docs/librariesprovider27/ncmf-docs/theses/malley_thesis_spring2021.pdf"]
+
+[marker.location]
+kind = "bmff-handler"
+path = "moov/trak/mdia/hdlr"
+
+[marker.match]
+any_of = ["Snap Video", "Snap Audio"]
+
+[[marker]]
+id = "snap-memories-filename"
+group = "video-social"
+platforms = ["snapchat"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-post"]
+strength = "weak"
+privacy_detail = "The date of the memory and a per-memory UUID that only Snapchat can resolve to the account"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "\\d{4}-\\d{2}-\\d{2}_<uuid>-(main\\.(jpg|mp4)|overlay\\.png)"
+meaning = "Memories export; overlay is a separate PNG"
+how_to_detect = "file name regex; pair main+overlay"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "secondary"
+confidence_note = "secondary (tool READMEs)"
+last_seen = "2025"
+seen_note = "≤ 2025 (format changed again by 2026)"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/aidandenlinger/SnapchatMemoriesCaptionAdder", "https://github.com/Zk2u/snatch"]
+samples = ["2026-12-18_00000000-0000-4000-8000-000000000000-main.jpg", "2026-12-18_00000000-0000-4000-8000-000000000000-overlay.png"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^\d{4}-\d{2}-\d{2}_[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}-(?:main\.(?:jpg|mp4)|overlay\.png)$'
+
+[[marker]]
+id = "snap-memories-json"
+group = "video-social"
+platforms = ["snapchat"]
+media = ["other"]
+paths = ["export"]
+privacy = ["device/location", "identifies-recipient/downloader"]
+strength = "direct"
+privacy_detail = "GPS position and time of every memory; the download links are authenticated per-account URLs of the exporting account"
+privacy_by = "catalogue"
+location_text = "json/memories_history.json"
+example = "Date, Media Type, Location (Latitude, Longitude: …), Download Link"
+meaning = "Memories index with GPS"
+how_to_detect = "parse JSON in archives"
+detection = "static"
+signals_needed = ["archive-member"]
+confidence = "secondary"
+confidence_note = "secondary"
+last_seen = "2025"
+seen_note = "≤ 2025"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/aidandenlinger/SnapchatMemoriesCaptionAdder", "https://github.com/Zk2u/snatch"]
+samples = ["\"Location\": \"Latitude, Longitude: 0.0, 0.0\""]
+
+[marker.location]
+kind = "archive-member"
+path = "json/memories_history.json"
+
+[marker.match]
+regex = '"Latitude, Longitude: '
+
+[[marker]]
+id = "snap-export-nometa"
+group = "video-social"
+platforms = ["snapchat"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None; but GPS found in a -main file was added later by a tool from the JSON"
+privacy_by = "catalogue"
+location_text = "absence of EXIF/QuickTime dates/GPS"
+example = "no capture metadata in -main files"
+meaning = "GPS/EXIF present ⇒ added later by a tool"
+how_to_detect = "metadata presence check"
+detection = "static-combined"
+signals_needed = ["exif-tag", "bmff-metadata", "file-name"]
+confidence = "secondary"
+confidence_note = "secondary"
+last_seen = "2026-01"
+seen_note = "≤ 2026"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://github.com/aidandenlinger/SnapchatMemoriesCaptionAdder", "https://github.com/Zk2u/snatch"]
+
+[marker.location]
+kind = "absence"
+what = "EXIF, QuickTime dates and GPS in -main files"
+
+[marker.match]
+present = false
+
+[[marker]]
+id = "x-media-filename"
+group = "video-social"
+platforms = ["x"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "The X media key, which X maps to one post and its author"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "[A-Za-z0-9_-]{15}\\.(jpg|png) (from pbs.twimg.com/media/<key>)"
+meaning = "X media key; links to the post"
+how_to_detect = "regex (weak alone)"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified for 2016"
+first_seen = "2016"
+last_seen = "2016"
+seen_note = "2016 → now"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://arxiv.org/abs/1610.06347"]
+samples = ["AAAAAAAAAAAAAAA.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^[A-Za-z0-9_-]{15}\.(?:jpg|png)$'
+
+[[marker]]
+id = "x-jpeg-q85"
+group = "video-social"
+platforms = ["x"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "JPEG quantisation tables"
+example = "IJG quality 85, 4:2:0, EXIF removed"
+meaning = "X re-encode (not for web-uploaded JPEG since 2019)"
+how_to_detect = "DQT match to q85"
+detection = "static-combined"
+signals_needed = ["jpeg-coding"]
+confidence = "secondary"
+confidence_note = "secondary; current unverified"
+first_seen = "2018"
+last_seen = "2019"
+seen_note = "2018–2019 values"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://piunikaweb.com/2018/12/26/twitter-changes-its-handling-of-png-images-just-weeks-after-tumblr-ban", "https://techcrunch.com/2019/12/11/twitter-will-now-preserve-jpeg-quality-for-photo-uploads-on-web/"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (IJG quality 85), 4:2:0"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "x-png-white"
+group = "video-social"
+platforms = ["x"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "pixels/format"
+example = "PNG→JPEG, transparency → white"
+meaning = "X conversion"
+how_to_detect = "format + no alpha"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2019-02-11"
+last_seen = "2019-02-11"
+seen_note = "2019-02-11 → ?"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://piunikaweb.com/2018/12/26/twitter-changes-its-handling-of-png-images-just-weeks-after-tumblr-ban", "https://derpibooru.org/uppers/upcoming-changes-to-png-image-support-on-twitter-aka-twitter-killed-high-quality-art"]
+
+[marker.location]
+kind = "pixels"
+note = "format conversion PNG to JPEG, alpha filled white"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "pinterest-iptc-dst"
+group = "video-social"
+platforms = ["pinterest"]
+media = ["image"]
+paths = ["upload"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "XMP Iptc4xmpExt:DigitalSourceType"
+example = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"
+meaning = "trigger for \"AI modified\"; kept in served file? unknown"
+how_to_detect = "XMP parse"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified (reads it); retention unverified"
+first_seen = "2025-02"
+last_seen = "2025-04-30"
+seen_note = "2025-02 → now"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://help.pinterest.com/en/article/gen-ai-labels", "https://iptc.org/news/pinterest-uses-iptc-metadata-to-signal-ai-generated-images"]
+samples = ["https://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+property = "Iptc4xmpExt:DigitalSourceType"
+
+[marker.match]
+regex = '^https?://cv\.iptc\.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia$'
+
+[[marker]]
+id = "linkedin-c2pa"
+group = "video-social"
+platforms = ["linkedin"]
+media = ["image", "video"]
+paths = ["upload"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "LinkedIn shows the manifest's creator, issuer, app/device and time; whether the served file keeps the manifest is disputed"
+privacy_by = "catalogue"
+location_text = "C2PA manifest"
+example = "any valid manifest → \"CR\" icon with creator/issuer"
+meaning = "provenance info; retention in served file unknown"
+how_to_detect = "C2PA parser"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified (reads it); retention: conflicting sources"
+first_seen = "2024-05"
+last_seen = "2026-12"
+seen_note = "2024-05 → now"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://www.linkedin.com/help/linkedin/answer/a6282984", "https://www.ayrshare.com/media-guidelines/linkedin"]
+
+[marker.location]
+kind = "c2pa"
+field = "manifest store"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "reddit-dash-split"
+group = "video-social"
+platforms = ["reddit"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "file names / streams"
+example = "DASH_<h>.mp4 (video only) + DASH_audio.mp4"
+meaning = "v.redd.it delivery; merged files show only Lavf"
+how_to_detect = "file name; video-only MP4"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "secondary"
+confidence_note = "secondary"
+last_seen = "2025"
+seen_note = "current"
+checked = 2026-12-18
+research_note = "video-social.md"
+sources = ["https://dev.to/hiteshm_devapp/why-your-reddit-video-downloads-have-no-sound-and-how-to-fix-it-1ila"]
+samples = ["DASH_720.mp4", "DASH_audio.mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^DASH_(?:\d+|audio)\.mp4$'
+
+[[marker]]
+id = "signal-android-jpeg"
+group = "messengers"
+platforms = ["signal"]
+media = ["image"]
+paths = ["upload-download", "forward"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal on Android (and the quality level chosen)"
+privacy_by = "catalogue"
+location_text = "JPEG quantisation tables + markers + dimensions"
+example = "IJG standard tables scaled to Q70 (standard) or Q75 (level 2/high); long edge ∈ {1600, 1024, 768, 512} (std) / {2048,…} / {4096, 3072, 2048,…}; JFIF APP0 only, no EXIF; ≤1 / 1.5 / 3 MiB"
+meaning = "sent by Signal Android, re-encoded (any older stego/metadata gone)"
+how_to_detect = "parse DQT and estimate IJG quality; check APPn list and long edge; output may also be WebP/PNG"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code); exact bytes need a test"
+last_seen = "2026-12-17"
+seen_note = "code current 2026-12-17"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-Android/tree/a5642218c72b961f98ebc60be5b2255c04f171cb"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (IJG Q70/Q75), APPn list, long edge"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-ios-jpeg"
+group = "messengers"
+platforms = ["signal"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal on iOS"
+privacy_by = "catalogue"
+location_text = "JPEG from Apple ImageIO"
+example = "Apple ImageIO tables (default quality, see note) ; long edge ∈ {4096, 3072, 2048, 1600, 1024, 768, 512}; small originals ≤200–400 KiB pass with metadata stripped except orientation"
+meaning = "sent by Signal iOS"
+how_to_detect = "DQT match against ImageIO tables; APPn set; dimensions"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code); quality used is unverified (code bug: quality dict not passed)"
+last_seen = "2026-12-16"
+seen_note = "2026-12-16"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-iOS/tree/8bbac7867195482f5f91d51aa5f2d93d323adeda"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (Apple ImageIO), APPn list, long edge"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-desktop-jpeg"
+group = "messengers"
+platforms = ["signal"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal Desktop"
+privacy_by = "catalogue"
+location_text = "Chromium canvas JPEG"
+example = "Chromium/Skia tables at Q70 / Q75 (or Q92 default for ≤0.2–0.4 MiB); long edge in {4096, 3072, 2048, 1600, 1024, 768, 512}; no EXIF"
+meaning = "sent from Signal Desktop"
+how_to_detect = "DQT and quality estimate; APPn set"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code); bytes need a test"
+last_seen = "2026-12-17"
+seen_note = "2026-12-17"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-Desktop/tree/2ad75a9dd52da7ff64b042232400183c406ed4a3"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (Chromium canvas Q70/Q75/Q92), no EXIF, long edge"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-android-mp4"
+group = "messengers"
+platforms = ["signal"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal on Android; a default-quality 720p video (instead of 480p) says the sender's phone number has one of the listed calling codes (remote config by country)"
+privacy_by = "catalogue"
+location_text = "MP4 ftyp, box order, hdlr"
+example = "ftyp major mp42 minor 0 compat isom mp42; top-level exactly ftyp moov [free] mdat; H.264 480p ~1 Mbit/s or 720p 1.5–4 Mbit/s, AAC 128 k"
+meaning = "Signal Android transcode"
+how_to_detect = "parse top-level boxes and ftyp; bitrate and short edge"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry", "bmff-box", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-17"
+seen_note = "2026-12-17"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-Android/tree/a5642218c72b961f98ebc60be5b2255c04f171cb"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "ftyp mp42 minor 0 compat isom mp42, top-level box order, resolution, bitrate"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-mp4san-layout"
+group = "messengers"
+platforms = ["signal"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "MP4 top-level layout"
+example = "only ftyp, moov, optional free padding, mdat; no top-level meta/free/skip/uuid before mdat"
+meaning = "file passed libsignal mp4san (fast-start remux)"
+how_to_detect = "top-level box list"
+detection = "static-combined"
+signals_needed = ["bmff-box"]
+confidence = "verified"
+confidence_note = "verified (code)"
+first_seen = "2023"
+last_seen = "2026-09-17"
+seen_note = "mp4san 2026-09"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/mp4san/blob/ccc2bec881a730981886b144a9660b303126c6f3/mp4san/src/lib.rs"]
+
+[marker.location]
+kind = "bmff-box"
+path = "(top level)"
+note = "exactly ftyp, moov, optional free, mdat"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-ios-mp4"
+group = "messengers"
+platforms = ["signal"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal on iOS; camera make, model and software may survive the forSharing filter (to test)"
+privacy_by = "catalogue"
+location_text = "MP4 from AVAssetWriter; H.264 SPS; colr"
+example = "H.264 Baseline, long edge 640 or 1280, BT.709 colr; metadata filtered forSharing (no location)"
+meaning = "Signal iOS transcode of a picked video"
+how_to_detect = "stsd/avc1/avcC profile_idc = 66; colr nclx 1/1/1; dimensions"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-16"
+seen_note = "2026-12-16"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-iOS/tree/8bbac7867195482f5f91d51aa5f2d93d323adeda"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "avcC profile_idc 66, colr nclx 1/1/1, long edge 640/1280"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "signal-desktop-mediabunny"
+group = "messengers"
+platforms = ["signal", "mediabunny"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Signal Desktop (or another mediabunny-based app)"
+privacy_by = "catalogue"
+location_text = "hdlr name in moov/trak/mdia/hdlr"
+example = "MediabunnyVideoHandler, MediabunnySoundHandler; ftyp isom minor 0x200 compat isom avc1 mp41; no creation time"
+meaning = "encoded by the mediabunny library (Signal Desktop ≥ 2026 transcode; also any other mediabunny app)"
+how_to_detect = "read hdlr name strings"
+detection = "static"
+signals_needed = ["bmff-handler"]
+confidence = "verified"
+confidence_note = "verified (library code); applies to Signal output only if not overridden (test)"
+first_seen = "2026"
+last_seen = "2026-12-16"
+seen_note = "lib HEAD 2026-12-16; Signal pins 1.65.0"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/Vanilagy/mediabunny/blob/b9841632e89f9258e7d54039c18d239767e627ea/src/isobmff/isobmff-boxes.ts"]
+
+[marker.location]
+kind = "bmff-handler"
+path = "moov/trak/mdia/hdlr"
+
+[marker.match]
+any_of = ["MediabunnyVideoHandler", "MediabunnySoundHandler"]
+
+[[marker]]
+id = "signal-filename"
+group = "messengers"
+platforms = ["signal"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "Written by the client that saved the file; the time is the message time"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^signal-\\d{4}-\\d{2}-\\d{2}-\\d{2}-\\d{2}-\\d{2}-\\d{3}(_\\d{3})?\\.[a-z0-9]+$"
+meaning = "saved from Signal; time = message time"
+how_to_detect = "regex on name"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-17"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-Android/tree/a5642218c72b961f98ebc60be5b2255c04f171cb", "https://github.com/signalapp/Signal-Desktop/tree/2ad75a9dd52da7ff64b042232400183c406ed4a3"]
+samples = ["signal-2026-12-18-21-05-03-000.jpg", "signal-2026-12-18-21-05-03-123_001.mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^signal-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{3}(?:_\d{3})?\.[a-z0-9]+$'
+
+[[marker]]
+id = "signal-desktop-send-name"
+group = "messengers"
+platforms = ["signal"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "The moment the sender pasted the image, in the sender's local time"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "image-YYYY-MM-DD-HH-mm-ss-SSS.<ext> (nameless pasted attachments)"
+meaning = "pasted into Signal Desktop"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-17"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/signalapp/Signal-Desktop/tree/2ad75a9dd52da7ff64b042232400183c406ed4a3"]
+samples = ["image-2026-12-18-21-05-03-123.png"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^image-\d{4}-\d{2}-\d{2}-\d{2}-\d{2}-\d{2}-\d{3}.*\.[a-z0-9]+$'
+
+[[marker]]
+id = "telegram-android-jpeg"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Telegram on Android"
+privacy_by = "catalogue"
+location_text = "JPEG tables, scan mode, dimensions"
+example = "IJG tables Q80, baseline, long edge ≤1280; HD: Q99, ≤2560; no EXIF"
+meaning = "sent as photo from Telegram Android"
+how_to_detect = "DQT quality, SOF0 vs SOF2, long edge"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code); server keeps it? unverified"
+last_seen = "2026-12-08"
+seen_note = "2026-12-08"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/DrKLO/Telegram/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (IJG Q80, HD Q99), SOF0 baseline, long edge 1280/2560"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-ios-jpeg"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Telegram on iOS"
+privacy_by = "catalogue"
+location_text = "JPEG tables + progressive scan script"
+example = "MozJPEG Q72, progressive (jpeg_simple_progression, JCP_FASTEST profile so standard IJG tables, standard libjpeg scan script), optimised Huffman; long edge ≤1280 / 2560 (HD); JFIF only"
+meaning = "sent as photo from Telegram iOS"
+how_to_detect = "DQT (~Q72 IJG), SOF2, scan script = libjpeg default for 3 components"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-11-30"
+seen_note = "2026-11-30"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (MozJPEG Q72, IJG tables), SOF2, libjpeg default scan script"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-desktop-jpeg"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location", "identifies-sender"]
+strength = "direct"
+privacy_detail = "Small JPEGs from Telegram Desktop can arrive with the sender's camera EXIF: GPS position, device model, capture time, and any other APPn data"
+privacy_by = "catalogue"
+location_text = "JPEG"
+example = "Qt QImageWriter Q87 progressive, ≤1280 / 2560 px; or the source bytes unchanged / losslessly made progressive with all APPn+COM copied (small JPEGs ≤4 bpp, not downscaled)"
+meaning = "sent from Desktop; in the pass-through case EXIF/GPS and any APPn payload may survive"
+how_to_detect = "quality estimate; presence of camera EXIF in a 1280-px progressive file"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "exif-tag", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code); server behaviour unverified"
+last_seen = "2026-12-18"
+seen_note = "2026-12-18"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/telegramdesktop/tdesktop/tree/00e0d90e6e80591aa371cc667f3fe1f580e6374e", "https://github.com/desktop-app/lib_ui/tree/c7d3d5325c83bbfd498570c73c10da1096395204"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (Qt Q87), SOF2; or the source JPEG unchanged / losslessly made progressive with all APPn and COM kept"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-android-mp4-hdlr"
+group = "messengers"
+platforms = ["telegram"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Telegram on Android"
+privacy_by = "catalogue"
+location_text = "hdlr names; ftyp; mdhd"
+example = "hdlr name VideoHandle / SoundHandle; ftyp isom minor 512 compat isom iso2 avc1 mp41 (or hvc1); mdhd lang eng; no udta"
+meaning = "transcoded by Telegram Android's MP4Builder"
+how_to_detect = "read hdlr names"
+detection = "static"
+signals_needed = ["bmff-handler"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-08"
+seen_note = "2026-12-08"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/DrKLO/Telegram/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"]
+
+[marker.location]
+kind = "bmff-handler"
+path = "moov/trak/mdia/hdlr"
+
+[marker.match]
+any_of = ["VideoHandle", "SoundHandle"]
+
+[[marker]]
+id = "telegram-ios-mp4-clap"
+group = "messengers"
+platforms = ["telegram"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Telegram on iOS (legacy converter)"
+privacy_by = "catalogue"
+location_text = "stsd/avc1 sample entry: clap, pasp; H.264 profile"
+example = "pasp hSpacing=3 vSpacing=3; clap offsets 10/10; H.264 High, CABAC; long edge 480/640/848/1280/1920"
+meaning = "Telegram iOS legacy converter (TGMediaVideoConverter)"
+how_to_detect = "parse pasp, clap; profile_idc = 100"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry"]
+confidence = "verified"
+confidence_note = "verified (code); presence in files unverified"
+last_seen = "2026-11-30"
+seen_note = "2026-11-30 (legacy path; new path lacks it)"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "stsd/avc1 pasp 3:3, clap offsets 10/10, profile_idc 100"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-video-ladder"
+group = "messengers"
+platforms = ["telegram"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender's OS (iOS and Android use different size ladders)"
+privacy_by = "catalogue"
+location_text = "dimensions + profile"
+example = "iOS: 1920×1072, 1280×720, 848×464, 640×352, 480×256 (High); Android: 1280×720, 854×480, 480×270 Baseline, 1080p High"
+meaning = "Telegram quality presets"
+how_to_detect = "dimensions"
+detection = "static-combined"
+signals_needed = ["dimensions", "bmff-sample-entry"]
+confidence = "verified"
+confidence_note = "verified (paper, 2020 versions)"
+first_seen = "2020"
+last_seen = "2020"
+seen_note = "2020 apps"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2304.03848"]
+
+[marker.location]
+kind = "dimensions"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-sticker"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image", "video"]
+paths = ["upload-download", "export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "format + size"
+example = ".webp/.png with one side = 512 (emoji 100×100); .tgs = gzip Lottie JSON; .webm VP9 no audio ≤3 s ≤256 KB 512 px"
+meaning = "Telegram sticker / custom emoji"
+how_to_detect = "container sniff + size checks"
+detection = "static-combined"
+signals_needed = ["dimensions"]
+confidence = "verified"
+confidence_note = "verified (spec)"
+first_seen = "2022"
+last_seen = "2026-12-18"
+seen_note = "spec 2022–2026"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://core.telegram.org/stickers"]
+
+[marker.location]
+kind = "dimensions"
+note = "one side 512 px (emoji 100x100); .tgs gzip Lottie; .webm VP9 without audio"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "telegram-stripped-thumb"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "JPEG built from a fixed header"
+example = "stripped thumbnail i: 3-byte payload expanded with a fixed JFIF header of quality-20-like tables (/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHi…)"
+meaning = "Telegram preview thumbnail"
+how_to_detect = "DQT matches the fixed header"
+detection = "static"
+signals_needed = ["jpeg-coding"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-11-30"
+seen_note = "2026-11"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://core.telegram.org/api/files", "https://github.com/TelegramMessenger/Telegram-iOS/tree/4334a025cfdfcbf10ed5d98d5f07914797e7c19f"]
+samples = ["/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHi"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "fixed JFIF header and DQT of the stripped thumbnail"
+
+[marker.match]
+regex = '^/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDACgcHi'
+note = "Base64 of the fixed header"
+
+[[marker]]
+id = "telegram-android-filename"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "The time the file was saved on the receiving phone (milliseconds randomised)"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^IMG_\\d{8}_\\d{6}_\\d{3}\\.\\w+$, ^VID_\\d{8}_\\d{6}_\\d{3}\\.mp4$ in Pictures/Telegram, Movies/Telegram"
+meaning = "saved from Telegram Android (collides with Android camera naming IMG_yyyyMMdd_HHmmss, so weak alone)"
+how_to_detect = "regex + folder"
+detection = "static"
+signals_needed = ["file-name", "file-path"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-08"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/DrKLO/Telegram/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"]
+samples = ["IMG_20261218_210503_123.jpg", "VID_20261218_210503_456.mp4"]
+
+[marker.location]
+kind = "file-name"
+folder = "Pictures/Telegram, Movies/Telegram"
+
+[marker.match]
+regex = '^(?:IMG_\d{8}_\d{6}_\d{3}\.\w+|VID_\d{8}_\d{6}_\d{3}\.mp4)$'
+
+[[marker]]
+id = "telegram-cache-filename"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "Telegram server object ids (volume/local id, data centre and document id) of one upload; Telegram can resolve them"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^-?\\d+_\\d+\\.(jpg|mp4|…)$ (volume_id_local_id, dc_id_document_id)"
+meaning = "raw Telegram cache file"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-08"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/DrKLO/Telegram/tree/4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"]
+samples = ["-123456789_12345.jpg", "2_1234567890123456789.mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^-?\d+_\d+\.(?:jpg|png|webp|mp4|mov|gif)$'
+
+[[marker]]
+id = "telegram-desktop-savename"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "The time of the message as named by the saving Desktop client"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "photo_YYYY-MM-DD_HH-MM-SS.jpg, video_…, image_…png, file_…"
+meaning = "saved from Telegram Desktop"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-18"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/telegramdesktop/tdesktop/tree/00e0d90e6e80591aa371cc667f3fe1f580e6374e"]
+samples = ["photo_2026-12-18_21-05-03.jpg", "video_2026-12-18_21-05-03.mp4"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^(?:photo|video|image|file)_\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}(?: \(\d+\))?\.\w+$'
+
+[[marker]]
+id = "telegram-desktop-export"
+group = "messengers"
+platforms = ["telegram"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "The file comes from the chat export of the exporting account; the name holds the message number and time"
+privacy_by = "catalogue"
+location_text = "file name + folder"
+example = "photos/photo_<n>@DD-MM-YYYY_HH-MM-SS.jpg, video_files/video_<n>@….mp4, files/file_<n>@…, stickers/, round_video_messages/"
+meaning = "from a Telegram chat export"
+how_to_detect = "regex on path"
+detection = "static"
+signals_needed = ["file-name", "file-path"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-18"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/telegramdesktop/tdesktop/tree/00e0d90e6e80591aa371cc667f3fe1f580e6374e"]
+samples = ["photo_1@18-12-2026_21-05-03.jpg", "video_12@18-12-2026_21-05-03.mp4"]
+
+[marker.location]
+kind = "file-name"
+folder = "ChatExport_<date>/photos, video_files, files, stickers, round_video_messages"
+
+[marker.match]
+regex = '^(?:photo|video|file|story)_\d+@\d{2}-\d{2}-\d{4}_\d{2}-\d{2}-\d{2}\.\w+$'
+
+[[marker]]
+id = "threema-android-jpeg"
+group = "messengers"
+platforms = ["threema"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Threema on Android"
+privacy_by = "catalogue"
+location_text = "JPEG tables + dimensions"
+example = "IJG Q80, baseline, long edge 640/1024/1600/2592 or original size; no EXIF"
+meaning = "sent by Threema Android (even \"Original\" is re-encoded)"
+how_to_detect = "DQT quality + long edge"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-07"
+seen_note = "2026-12-07"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/threema-ch/threema-android/tree/ac6a3cb395b06c97bf4becd7aea8cf787bf719d1"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "DQT (IJG Q80), baseline, long edge 640/1024/1600/2592"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "threema-ios-jpeg"
+group = "messengers"
+platforms = ["threema"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Threema on iOS"
+privacy_by = "catalogue"
+location_text = "JFIF density / EXIF resolution; quality"
+example = "ImageIO JPEG quality 0.80/0.81; DPI 1×1 (JFIF density and/or TIFF X/YResolution = 1); orientation tag set"
+meaning = "sent by Threema iOS"
+how_to_detect = "read JFIF density and EXIF X/YResolution = 1"
+detection = "static-combined"
+signals_needed = ["jpeg-coding", "exif-tag"]
+confidence = "verified"
+confidence_note = "verified (code); written form needs a test"
+last_seen = "2026-12-15"
+seen_note = "2026-12-15"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/threema-ch/threema-ios/tree/8b8afbc01367e382fd43c5a5f95ff509d85f40dd"]
+
+[marker.location]
+kind = "jpeg-coding"
+field = "JFIF density 1x1 and/or TIFF X/YResolution 1; ImageIO quality 0.80"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "threema-ios-filename"
+group = "messengers"
+platforms = ["threema"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "The moment the sender sent the image, in the sender's local time (the name travels with the file message)"
+privacy_by = "catalogue"
+location_text = "file name (carried in the file message)"
+example = "^image-\\d{8}-\\d{6}-\\d{3}\\.(jpg|png)$"
+meaning = "sent from Threema iOS; time = send time"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code)"
+last_seen = "2026-12-15"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/threema-ch/threema-ios/tree/8b8afbc01367e382fd43c5a5f95ff509d85f40dd"]
+samples = ["image-20261218-210503-123.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^image-\d{8}-\d{6}-\d{3}\.(?:jpg|png)$'
+
+[[marker]]
+id = "threema-android-filename"
+group = "messengers"
+platforms = ["threema"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-post", "identifies-recipient/downloader"]
+strength = "resolvable"
+privacy_detail = "The id of one specific Threema message (matches the sender's and the recipient's chat), and the save time"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^threema-\\d{8}-\\d{6}-[0-9a-f]{16}\\.\\w+$ (last part = message ID)"
+meaning = "saved from Threema Android"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (code); ID length from the protocol (8-byte message ID), not checked in this file"
+last_seen = "2026-12-07"
+seen_note = "2026-12"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://github.com/threema-ch/threema-android/tree/ac6a3cb395b06c97bf4becd7aea8cf787bf719d1"]
+samples = ["threema-20261218-210503-0123456789abcdef.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^threema-\d{8}-\d{6}-[0-9a-f]{16}\.\w+$'
+
+[[marker]]
+id = "wechat-mmexport"
+group = "messengers"
+platforms = ["wechat"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-recipient/downloader"]
+strength = "weak"
+privacy_detail = "The moment the file was saved, in Unix milliseconds"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^mmexport\\d{13}\\.(jpg|mp4)$ (Unix ms)"
+meaning = "saved from WeChat"
+how_to_detect = "regex; the time can be decoded"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (paper) for images; video unverified"
+first_seen = "2016"
+last_seen = "2017"
+seen_note = "2016–17 (still widely seen)"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2006.03903"]
+samples = ["mmexport1797627903000.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^mmexport\d{13}\.(?:jpg|mp4)$'
+
+[[marker]]
+id = "wechat-resize"
+group = "messengers"
+platforms = ["wechat"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "A subset of the sender's camera EXIF survives (mostly without GPS); no per-user watermark (same output for every account)"
+privacy_by = "catalogue"
+location_text = "dimensions + reduced EXIF"
+example = "long edge 1280 (2016–17) / 1440 or 1920 (2020); EXIF subset, no GPS; identical across accounts"
+meaning = "WeChat normal (non-original) send"
+how_to_detect = "dimensions + EXIF tag set"
+detection = "static-combined"
+signals_needed = ["dimensions", "exif-tag"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2016"
+last_seen = "2020"
+seen_note = "2020"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2006.03903", "https://arxiv.org/abs/2304.03848"]
+
+[marker.location]
+kind = "dimensions"
+note = "long edge 1280 (2016-17), 1440 or 1920 (2020); reduced EXIF set"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "wechat-video-atom"
+group = "messengers"
+platforms = ["wechat"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["unknown"]
+privacy_detail = "Contents of the 'Movie More' / 'Copyright' items not published"
+privacy_by = "catalogue"
+location_text = "QuickTime/MP4 metadata item"
+example = "iOS: \"Movie More\" item; Android: \"Copyright\" item; H.264 High@L3.1 960×544"
+meaning = "WeChat video transcode"
+how_to_detect = "metadata keys + dimensions"
+detection = "static-combined"
+signals_needed = ["bmff-metadata", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2020"
+last_seen = "2020"
+seen_note = "2020"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2304.03848"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta"
+key = "Movie More (iOS), Copyright (Android)"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "viber-filename"
+group = "messengers"
+platforms = ["viber"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["unknown"]
+privacy_detail = "65-character value of unknown purpose; may be per file or per user, so treat as potentially identifying"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "^image-0-02-05-[a-z0-9]{65}-V\\.jpg$"
+meaning = "downloaded from Viber; the hash part may be per-file"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2016"
+last_seen = "2017"
+seen_note = "2016–17"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2006.03903"]
+samples = ["image-0-02-05-00000000000000000000000000000000000000000000000000000000000000000-V.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^image-0-02-05-[a-z0-9]{65}-V\.jpg$'
+
+[[marker]]
+id = "line-video-atom"
+group = "messengers"
+platforms = ["line"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["unknown"]
+privacy_detail = "Contents of the 'Movie name' item not published (on Facebook the same item holds a post number)"
+privacy_by = "catalogue"
+location_text = "QuickTime metadata"
+example = "\"Movie name\" item; H.264 High@L4, 960×540"
+meaning = "LINE transcode"
+how_to_detect = "metadata + dimensions"
+detection = "static-combined"
+signals_needed = ["bmff-metadata", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2020"
+last_seen = "2020"
+seen_note = "2020"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2304.03848"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/udta"
+key = "Movie name"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "line-resize"
+group = "messengers"
+platforms = ["line"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "dimensions"
+example = "standard ~1478×1108 (iOS), 1477×1108, 1706×960; high ~2365×1774"
+meaning = "LINE photo send"
+how_to_detect = "dimensions"
+detection = "static-combined"
+signals_needed = ["dimensions"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2020"
+last_seen = "2020"
+seen_note = "2020"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2304.03848", "https://help.line.me/line/smartphone/?contentId=20000248"]
+
+[marker.location]
+kind = "dimensions"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "discord-video-ios"
+group = "messengers"
+platforms = ["discord"]
+media = ["video"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "The sender used Discord on iOS"
+privacy_by = "catalogue"
+location_text = "container"
+example = "MOV (qt ), H.264 Main@L3.1, 960×540"
+meaning = "Discord iOS upload transcode"
+how_to_detect = "ftyp + profile + dimensions"
+detection = "static-combined"
+signals_needed = ["bmff-sample-entry", "dimensions"]
+confidence = "verified"
+confidence_note = "verified (paper, old)"
+first_seen = "2020"
+last_seen = "2020"
+seen_note = "2020"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://arxiv.org/abs/2304.03848"]
+
+[marker.location]
+kind = "bmff-sample-entry"
+field = "ftyp qt, H.264 Main@L3.1, 960x540"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "discord-filename"
+group = "messengers"
+platforms = ["discord"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Pasted (older desktop client) or sent from the mobile client"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "unknown.png (pasted, older clients); image0.jpg, image1.jpg… (mobile multi-upload)"
+meaning = "uploaded via paste or the mobile client"
+how_to_detect = "name match"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2019"
+last_seen = "2024"
+seen_note = "~2019–2024"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["Mozilla support question 1362757", "Discord community article 360071892551"]
+samples = ["unknown.png", "image0.jpg"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^(?:unknown\.png|image\d+\.jpg)$'
+
+[[marker]]
+id = "discord-proxy-webp"
+group = "messengers"
+platforms = ["discord"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "format"
+example = "WebP/AVIF from media.discordapp.net (orientation normalised, EXIF stripped)"
+meaning = "saved preview, not the original"
+how_to_detect = "WebP/AVIF with no EXIF; Lilliput encoder traits unknown"
+detection = "static-combined"
+signals_needed = ["exif-tag"]
+confidence = "verified"
+confidence_note = "verified (vendor blog) for re-encode; bytes unverified"
+first_seen = "2024"
+last_seen = "2026"
+seen_note = "2024–2026"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["https://discord.com/blog/modern-image-formats-at-discord-supporting-webp-and-avif"]
+
+[marker.location]
+kind = "absence"
+what = "EXIF in a WebP/AVIF preview"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "imessage-renderedimage"
+group = "messengers"
+platforms = ["imessage"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "file name + no EXIF"
+example = "RenderedImage.jpg, no EXIF/GPS"
+meaning = "photo taken in the Messages camera / Quick Photo"
+how_to_detect = "name + empty EXIF"
+detection = "static"
+signals_needed = ["file-name", "exif-tag"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2014"
+last_seen = "2021"
+seen_note = "~2014–2021 reports"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["MacRumors forum threads 1809515, 2255808"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+exact = "RenderedImage.jpg"
+
+[[marker]]
+id = "teams-inline-name"
+group = "messengers"
+platforms = ["microsoft-teams"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "catalogue"
+location_text = "file name"
+example = "Microsoft Teams Image.png (also for JPEG data), may have (N) suffix"
+meaning = "inline image saved from classic Teams"
+how_to_detect = "name + check that the magic bytes don't match the extension"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2019"
+last_seen = "2023"
+seen_note = "~2019–2023"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["Microsoft Tech Community threads 833922, 2258626"]
+samples = ["Microsoft Teams Image.png", "Microsoft Teams Image (2).png"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^Microsoft Teams Image(?: \(\d+\))?\.png$'
+
+[[marker]]
+id = "slack-paste-name"
+group = "messengers"
+platforms = ["slack"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "The moment the sender pasted the screenshot, in the sender's local time and locale"
+privacy_by = "catalogue"
+location_text = "file name/title"
+example = "Pasted image at YYYY-MM-DD, H.MM AM.png (locale-dependent)"
+meaning = "pasted screenshot in Slack"
+how_to_detect = "regex"
+detection = "static"
+signals_needed = ["file-name"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2019"
+last_seen = "2026"
+seen_note = "~2019–"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["archived user posts (secondary)"]
+samples = ["Pasted image at 2026-12-18, 9.05 PM.png"]
+
+[marker.location]
+kind = "file-name"
+
+[marker.match]
+regex = '^Pasted image at \d{4}-\d{2}-\d{2}'
+
+[[marker]]
+id = "slack-gps-strip"
+group = "messengers"
+platforms = ["slack"]
+media = ["image"]
+paths = ["upload-download"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "GPS is removed but the sender's camera make and model stay"
+privacy_by = "catalogue"
+location_text = "EXIF"
+example = "GPS IFD missing while Make/Model present"
+meaning = "uploaded through Slack (2020+)"
+how_to_detect = "EXIF IFD set"
+detection = "static-combined"
+signals_needed = ["exif-tag"]
+confidence = "secondary"
+confidence_note = "secondary (company quote in press)"
+first_seen = "2020-05"
+last_seen = "2020-05"
+seen_note = "2020-05"
+checked = 2026-12-18
+research_note = "messengers.md"
+sources = ["TechCrunch 2020-05-11 (Slack statement)"]
+
+[marker.location]
+kind = "exif"
+ifd = "IFD0"
+tag = "0x010F Make, 0x0110 Model; GPS IFD absent"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "c2pa-jpeg-app11"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "JPEG APP11 (FFEB), contiguous segments"
+example = "payload 4A 50 En(2) Z(4) LBox 6A 75 6D 62(\"jumb\") … jumd with UUID 63327061-0011-0010-8000-00AA00389B71; bytes 24..28 = c2pa"
+meaning = "C2PA manifest store"
+how_to_detect = "parse APP11, JPEG-XT header, join segments with same En in Z order, check jumb/jumd/c2pa"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "2021 (C2PA 1.0) – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/jpeg_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "jpeg-segment"
+segment = "APP11"
+note = "JPEG XT header CI=JP, En, Z; JUMBF jumb/jumd with type 63327061-0011-0010-8000-00AA00389B71"
+
+[marker.match]
+hex = "4A50"
+
+[[marker]]
+id = "c2pa-png-cabx"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "PNG chunk caBX before IDAT"
+example = "chunk type 63 61 42 58, data = JUMBF jumb"
+meaning = "C2PA manifest store"
+how_to_detect = "chunk walk"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "2021 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/png_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "png-chunk"
+chunk = "caBX"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-bmff-uuid"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["video", "image", "audio"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "top-level uuid box"
+example = "ext. type D8FEC3D6-1B0E-483C-9297-5828877EC481, FullBox, purpose manifest/original/update/merkle\\0, JUMBF"
+meaning = "C2PA manifest store (or Merkle hashes for fragmented MP4)"
+how_to_detect = "box walk, compare UUID"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "2021 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/bmff_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "bmff-box"
+path = "uuid"
+uuid = "d8fec3d6-1b0e-483c-9297-5828877ec481"
+note = "top level; purpose manifest, original, update or merkle"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-riff-chunk"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "RIFF sub-chunk C2PA (last in first RIFF)"
+example = "FourCC 43 32 50 41"
+meaning = "C2PA manifest store"
+how_to_detect = "chunk walk"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "spec 1.3 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/riff_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "riff-chunk"
+chunk = "C2PA"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-gif-appext"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "Application Extension 21 FF 0B"
+example = "identifier C2PA_GIF, auth code 01 00 00"
+meaning = "C2PA manifest store"
+how_to_detect = "block walk"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/gif_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "gif-extension"
+identifier = "C2PA_GIF"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-tiff-tag"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "IFD0 tag 0xCD41 type 7"
+example = "JUMBF bytes"
+meaning = "C2PA manifest store (e.g. Pixel DNG)"
+how_to_detect = "IFD parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/tiff_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "tiff-tag"
+tag = "0xCD41"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-jxl-jumb"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "top-level jumb box"
+example = "jumb superbox with c2pa store"
+meaning = "C2PA manifest store"
+how_to_detect = "box walk"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2024"
+last_seen = "2026-10"
+seen_note = "spec 2.x – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "bmff-box"
+path = "jumb"
+note = "JPEG XL box form, top level"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-id3-geob"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["audio"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "ID3v2 GEOB frame"
+example = "MIME application/c2pa"
+meaning = "C2PA manifest store"
+how_to_detect = "ID3 parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/mp3_io.rs)", "https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "id3-frame"
+frame = "GEOB"
+note = "MIME application/c2pa"
+
+[marker.match]
+exact = "application/c2pa"
+
+[[marker]]
+id = "c2pa-pdf-af"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["pdf"]
+paths = ["export", "app-camera"]
+privacy = ["none"]
+privacy_detail = "Container only: what leaks depends on the manifest inside (see c2pa-signer, cawg-identity, c2pa-thumbnail, c2pa-generator)"
+privacy_by = "researcher"
+location_text = "embedded file in /AF"
+example = "/AFRelationship /C2PA_Manifest, subtype application/c2pa"
+meaning = "C2PA manifest store"
+how_to_detect = "PDF object parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/pdf_io.rs)"]
+samples = ["/Subtype /application#2Fc2pa"]
+
+[marker.location]
+kind = "pdf-object"
+key = "/AFRelationship /C2PA_Manifest"
+
+[marker.match]
+regex = 'application(?:#2F|/)(?:c2pa|x-c2pa-manifest-store)'
+
+[[marker]]
+id = "c2pa-xmp-remote"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio", "pdf"]
+paths = ["export"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "The URI points to a cloud manifest for this one asset; fetching it tells the host who opened it (FILia must never fetch it)"
+privacy_by = "researcher"
+location_text = "XMP dcterms:provenance"
+example = "URI of remote manifest"
+meaning = "manifest stored elsewhere (cloud)"
+how_to_detect = "XMP parse"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+samples = ["https://example.org/manifests/<id>.c2pa"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://purl.org/dc/terms/"
+property = "dcterms:provenance"
+
+[marker.match]
+regex = '^https?://'
+
+[[marker]]
+id = "c2pa-text-vs"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["text"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "As for any C2PA manifest (signer, identity assertions)"
+privacy_by = "researcher"
+location_text = "Unicode variation selectors U+FE00–FE0F, U+E0100–E01EF"
+example = "C2PATextManifestWrapper"
+meaning = "manifest hidden in text (spec \"under review\")"
+how_to_detect = "scan for VS runs"
+detection = "static"
+signals_needed = ["text-unicode"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2026-10"
+last_seen = "2026-10"
+seen_note = "2.5 (2026-10)"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+samples = ["︀︀︀︀︀︀︀︀︀︀︀︀︀︀︀︀", "󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀󠄀"]
+
+[marker.location]
+kind = "text"
+note = "runs of Unicode variation selectors U+FE00-FE0F, U+E0100-E01EF"
+
+[marker.match]
+regex = '[︀-️󠄀-󠇯]{16,}'
+
+[[marker]]
+id = "c2pa-thumbnail"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-sender", "device/location"]
+strength = "direct"
+privacy_detail = "Ingredient thumbnails can show the un-cropped, un-redacted original (faces, surroundings) that the sender removed"
+privacy_by = "researcher"
+location_text = "assertion c2pa.thumbnail.claim.jpeg/png, c2pa.thumbnail.ingredient*"
+example = "full JPEG/PNG inside JUMBF embedded-file box"
+meaning = "preview of the asset/ingredients — benign nested image"
+how_to_detect = "inside a recognised C2PA store: do not report as hidden image"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "– now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (sdk/src/assertions/labels.rs)"]
+samples = ["c2pa.thumbnail.claim.jpeg", "c2pa.thumbnail.ingredient.png"]
+
+[marker.location]
+kind = "c2pa"
+field = "assertion c2pa.thumbnail.claim.* / c2pa.thumbnail.ingredient*"
+
+[marker.match]
+regex = '^c2pa\.thumbnail\.(?:claim|ingredient)'
+
+[[marker]]
+id = "c2pa-generator"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio", "pdf"]
+paths = ["export", "app-camera"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "None for vendor tools; app name/version and OS (operating_system) of the creator; custom fields (e.g. com.<vendor>.assetId) may hold a per-user or per-job id"
+privacy_by = "researcher"
+location_text = "claim claim_generator (v1) / claim_generator_info.name/version (v2); action softwareAgent"
+example = "e.g. {\"name\":\"<tool>\",\"version\":\"<x>\"}"
+meaning = "identifies producing tool/model"
+how_to_detect = "CBOR decode of claim"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-10"
+seen_note = "v2 since spec 2.0 (2024)"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://spec.c2pa.org/specifications/specifications/2.5/specs/C2PA_Specification.html"]
+
+[marker.location]
+kind = "c2pa"
+field = "claim_generator (v1) / claim_generator_info.name, version, operating_system (v2); action softwareAgent"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-signer"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio", "pdf"]
+paths = ["export", "app-camera"]
+privacy = ["identifies-sender", "device/location"]
+strength = "direct"
+privacy_detail = "identifies-sender when the certificate is issued to a person or newsroom (camera owners, signing services, CAWG X.509); none for vendor-level certs (OpenAI, Google LLC); device/location for per-device camera certificates (device serial may be in the cert — unverified)"
+privacy_by = "researcher"
+location_text = "COSE x5chain leaf cert subject"
+example = "e.g. CN=Pixel Camera, O=Google LLC; CN=OpenAI Media Service, O=OpenAI OpCo, LLC"
+meaning = "identifies signing product/vendor"
+how_to_detect = "DER parse of cert in c2pa.signature; map via Conforming Products List"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-12-18"
+seen_note = "conformance program 2025 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/c2pa-org/conformance-public"]
+
+[marker.location]
+kind = "c2pa"
+field = "COSE x5chain leaf certificate subject (CN, O)"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "c2pa-ai-dst"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "c2pa.actions(.v2) action digitalSourceType"
+example = "http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia / compositeWithTrainedAlgorithmicMedia / compositeSynthetic"
+meaning = "AI-generated / AI-edited"
+how_to_detect = "CBOR decode"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-07-30"
+seen_note = "1.2 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://c2pa.org/wp-content/uploads/sites/33/2026/07/Use-of-Content-Credentials-to-Identify-Synthetic-and-Non-Synthetic-Content.pdf"]
+samples = ["http://cv.iptc.org/newscodes/digitalsourcetype/compositeWithTrainedAlgorithmicMedia"]
+
+[marker.location]
+kind = "c2pa"
+field = "c2pa.actions(.v2) action digitalSourceType"
+
+[marker.match]
+regex = '^https?://cv\.iptc\.org/newscodes/digitalsourcetype/(?:trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|compositeSynthetic)$'
+
+[[marker]]
+id = "c2pa-ai-disclosure"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None (model name only); humanOversightLevel describes the workflow, not a person"
+privacy_by = "researcher"
+location_text = "assertion c2pa.ai-disclosure"
+example = "modelType, modelName, humanOversightLevel"
+meaning = "AI model disclosure"
+how_to_detect = "CBOR decode"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2026"
+last_seen = "2026-10"
+seen_note = "spec 2.4/2.5 (2026)"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://c2pa.org/wp-content/uploads/sites/33/2026/07/Use-of-Content-Credentials-to-Identify-Synthetic-and-Non-Synthetic-Content.pdf"]
+
+[marker.location]
+kind = "c2pa"
+field = "assertion c2pa.ai-disclosure"
+
+[marker.match]
+exact = "c2pa.ai-disclosure"
+
+[[marker]]
+id = "c2pa-soft-binding"
+group = "provenance-standards"
+platforms = ["c2pa"]
+media = ["image", "video", "audio"]
+paths = ["export"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "identifies-post possible: the watermark payload is an id that resolves (via the vendor's registry) to a stored manifest, which may name the creator"
+privacy_by = "researcher"
+location_text = "assertion c2pa.soft-binding"
+example = "alg e.g. com.adobe.trustmark.Q, com.digimarc.validate.1"
+meaning = "a pixel watermark/fingerprint is also present"
+how_to_detect = "CBOR decode; watermark itself needs pixel decoding"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2024"
+last_seen = "2026-12-14"
+seen_note = "2024 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/c2pa-org/softbinding-algorithm-list"]
+
+[marker.location]
+kind = "c2pa"
+field = "assertion c2pa.soft-binding, alg"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "cawg-identity"
+group = "provenance-standards"
+platforms = ["c2pa", "cawg"]
+media = ["image", "video", "audio", "pdf"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "Name of person/organisation, verified social-media accounts, website, X.509 subject"
+privacy_by = "researcher"
+location_text = "assertion cawg.identity"
+example = "signer_payload + X.509 or identity-claims-aggregation (verified social accounts)"
+meaning = "names the creator — personal data"
+how_to_detect = "CBOR decode"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2025"
+last_seen = "2026-12"
+seen_note = "2025 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/contentauth/c2pa-rs (identity/src/identity_assertion/assertion.rs)"]
+
+[marker.location]
+kind = "c2pa"
+field = "assertion cawg.identity"
+
+[marker.match]
+exact = "cawg.identity"
+
+[[marker]]
+id = "seal-record"
+group = "provenance-standards"
+platforms = ["seal"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "Signer domain (d=), optional user id (uid=), info/copyright/comment text, signing time"
+privacy_by = "researcher"
+location_text = "EXIF 0xCEA1; XMP seal:seal; JPEG APP8/APP9 SEAL; PNG seAl; BMFF/RIFF SEAL; MKV 0x5345414C"
+example = "<seal seal=\"1\" … s=\"…\"/>"
+meaning = "SEAL signature (domain-based)"
+how_to_detect = "text match in those locations"
+detection = "static"
+signals_needed = ["exif-tag", "xmp-property", "jpeg-segment", "chunk-id", "bmff-box", "matroska-info"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2024"
+last_seen = "2026-09"
+seen_note = "2024 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/hackerfactor/SEAL"]
+samples = ["<seal seal=\"1\" ka=\"rsa\" d=\"example.org\" s=\"<sig>\"/>"]
+
+[marker.location]
+kind = "text"
+note = "EXIF 0xCEA1; XMP seal:seal (http://ns.seal/2024/1.0/); JPEG APP8/APP9 'SEAL'; PNG seAl; BMFF/RIFF SEAL; Matroska 0x5345414C"
+
+[marker.match]
+regex = '<seal seal=\"1\"'
+
+[[marker]]
+id = "iptc-dst-xmp"
+group = "provenance-standards"
+platforms = ["iptc"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "XMP Iptc4xmpExt:DigitalSourceType"
+example = "full URI http(s)://cv.iptc.org/newscodes/digitalsourcetype/<term>"
+meaning = "how the media was made (20 terms)"
+how_to_detect = "XMP parse; map term list"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12-18"
+seen_note = "2022 (AI terms 2023/2024) – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://cv.iptc.org/newscodes/digitalsourcetype/"]
+samples = ["http://cv.iptc.org/newscodes/digitalsourcetype/digitalCapture", "https://cv.iptc.org/newscodes/digitalsourcetype/screenCapture"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://iptc.org/std/Iptc4xmpExt/2008-02-29/"
+property = "Iptc4xmpExt:DigitalSourceType"
+
+[marker.match]
+regex = '^https?://cv\.iptc\.org/newscodes/digitalsourcetype/[A-Za-z]+$'
+
+[[marker]]
+id = "google-iptc-credit"
+group = "ai-generators"
+platforms = ["google-photos", "pixel-studio", "gemini"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None (vendor credit line only)"
+privacy_by = "researcher"
+location_text = "XMP photoshop:Credit + Iptc4xmpExt:DigitalSourceType"
+example = "Made with Google AI / Edited with Google AI + trainedAlgorithmicMedia / compositeWithTrainedAlgorithmicMedia"
+meaning = "Google AI generated / edited"
+how_to_detect = "XMP parse"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified (IPTC/Google) / property name secondary"
+first_seen = "2024-10"
+last_seen = "2026"
+seen_note = "2024-10 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://iptc.org/news/google-ai-transparency-based-on-iptc-standards/", "https://blog.google/products/photos/ai-editing-transparency/"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.adobe.com/photoshop/1.0/"
+property = "photoshop:Credit"
+
+[marker.match]
+any_of = ["Made with Google AI", "Edited with Google AI"]
+
+[[marker]]
+id = "google-c2pa-gmps"
+group = "ai-generators"
+platforms = ["gemini", "vertex-ai", "veo", "lyria"]
+media = ["image", "video", "audio"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None known (signed by Google LLC, no user field documented); action time = generation time of the user's request"
+privacy_by = "researcher"
+location_text = "C2PA, signer O=Google LLC, app \"Google Media Processing Services\""
+example = "—"
+meaning = "Gemini/Nano Banana/Veo/Lyria output"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2025"
+last_seen = "2026-12-18"
+seen_note = "2025 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://docs.cloud.google.com/vertex-ai/generative-ai/docs/content-credentials"]
+samples = ["Google Media Processing Services"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer O=Google LLC; claim generator 'Google Media Processing Services'"
+
+[marker.match]
+regex = 'Google Media Processing Services'
+
+[[marker]]
+id = "google-pixel-c2pa"
+group = "devices-apps"
+platforms = ["google-pixel"]
+media = ["image", "video"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Device model and capture time; GPS if stds.exif is included (to verify); Google describes privacy-preserving per-device keys — unverified whether the cert identifies the device"
+privacy_by = "researcher"
+location_text = "C2PA, CN=Pixel Camera, O=Google LLC, AL 2"
+example = "—"
+meaning = "Pixel 10+ camera capture"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2025-09"
+last_seen = "2026-11-20"
+seen_note = "2025-09 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://security.googleblog.com/2025/09/pixel-android-trusted-images-c2pa-content-credentials.html", "https://github.com/c2pa-org/conformance-public"]
+samples = ["CN=Pixel Camera, O=Google LLC"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer CN=Pixel Camera, O=Google LLC"
+
+[marker.match]
+regex = 'CN=Pixel Camera, O=Google LLC'
+
+[[marker]]
+id = "google-synthid"
+group = "ai-generators"
+platforms = ["google", "openai"]
+media = ["image", "video", "audio"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "Payload not public; Google does not document whether it encodes a user/session id (open question)"
+privacy_by = "researcher"
+location_text = "invisible watermark in pixels/samples"
+example = "—"
+meaning = "Google (and OpenAI) AI output"
+how_to_detect = "not detectable offline (portal only)"
+detection = "not-offline"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2023"
+last_seen = "2026-12"
+seen_note = "2023 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://arxiv.org/abs/2510.09263", "https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "google-motionphoto"
+group = "devices-apps"
+platforms = ["google-pixel", "samsung", "android"]
+media = ["image"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "direct"
+privacy_detail = "The appended video contains seconds of extra footage and audio (people, voices) not visible in the still, and its own MP4 metadata (time, sometimes GPS)"
+privacy_by = "researcher"
+location_text = "XMP GCamera:MotionPhoto, Container:Directory; MP4 after EOI or mpvd box"
+example = "Camera:MotionPhoto=\"1\", Item:Semantic=\"MotionPhoto\", Item:Length=N"
+meaning = "still + short video"
+how_to_detect = "XMP + check trailer length = Item:Length, starts with ftyp"
+detection = "static"
+signals_needed = ["xmp-property", "trailer"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2021"
+last_seen = "2026-12"
+seen_note = "v1 (2021) – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://developer.android.com/media/platform/motion-photo-format"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.google.com/photos/1.0/camera/"
+property = "Camera:MotionPhoto"
+note = "MP4 after EOI or in a top-level mpvd box (HEIC/AVIF)"
+
+[marker.match]
+exact = "1"
+
+[[marker]]
+id = "google-ultrahdr"
+group = "devices-apps"
+platforms = ["android", "google-pixel"]
+media = ["image"]
+paths = ["app-camera", "export"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "XMP hdrgm:Version=\"1.0\"; MPF APP2; ISO 21496-1 APP2 urn:iso:std:iso:ts:21496:-1\\0"
+example = "second JPEG after EOI = gain map"
+meaning = "HDR gain map"
+how_to_detect = "MPF index + XMP Item:Semantic=\"GainMap\""
+detection = "static"
+signals_needed = ["xmp-property", "trailer"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2023"
+last_seen = "2026-12"
+seen_note = "Android 14 (2023) – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://developer.android.com/media/platform/hdr-image-format", "https://github.com/google/libultrahdr"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.adobe.com/hdr-gain-map/1.0/"
+property = "hdrgm:Version"
+note = "gain map JPEG after EOI, indexed by MPF APP2; ISO 21496-1 APP2 urn:iso:std:iso:ts:21496:-1"
+
+[marker.match]
+exact = "1.0"
+
+[[marker]]
+id = "openai-c2pa"
+group = "ai-generators"
+platforms = ["openai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None known (signed by OpenAI; no user field documented); generation time"
+privacy_by = "researcher"
+location_text = "C2PA; signer CN=OpenAI Media Service, O=OpenAI OpCo, LLC (2026); older Truepic Lens CLI in ChatGPT"
+example = "—"
+meaning = "ChatGPT / API image"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified (current) / secondary (Truepic subject)"
+first_seen = "2024-02"
+last_seen = "2026-12"
+seen_note = "2024-02 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://help.openai.com/en/articles/8912793-c2pa-in-chatgpt-images", "https://github.com/c2pa-org/conformance-public", "https://hackerfactor.com/blog/index.php?archives/1037-C2PA-and-Untrusted-Certificates.html"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer certificate subject"
+
+[marker.match]
+any_of = ["CN=OpenAI Media Service, O=OpenAI OpCo, LLC", "Truepic Lens CLI in ChatGPT"]
+
+[[marker]]
+id = "adobe-c2pa"
+group = "ai-generators"
+platforms = ["adobe-firefly", "adobe-photoshop", "adobe-express"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "direct"
+privacy_detail = "identifies-sender if the user opted into name/connected accounts (CAWG identity) in Photoshop/Lightroom; otherwise none"
+privacy_by = "researcher"
+location_text = "C2PA signed by Adobe; digitalSourceType"
+example = "Firefly: trainedAlgorithmicMedia; generative fill: compositeWithTrainedAlgorithmicMedia"
+meaning = "Adobe AI output / edit"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2023"
+last_seen = "2024-10-23"
+seen_note = "2023 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://helpx.adobe.com/firefly/using/content-credentials.html"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer Adobe; action digitalSourceType"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "adobe-trustmark"
+group = "ai-generators"
+platforms = ["adobe"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-post"]
+strength = "resolvable"
+privacy_detail = "Payload is an id that resolves to the cloud-stored manifest (may name the creator)"
+privacy_by = "researcher"
+location_text = "invisible watermark"
+example = "soft binding com.adobe.trustmark.Q/C/P/F"
+meaning = "durable Content Credentials"
+how_to_detect = "open MIT decoder, needs pixel decoding"
+detection = "needs-pixel-decoding"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2024"
+last_seen = "2026-12-14"
+seen_note = "2024 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/c2pa-org/softbinding-algorithm-list", "https://github.com/adobe/trustmark"]
+samples = ["com.adobe.trustmark.Q"]
+
+[marker.location]
+kind = "pixels"
+note = "announced by c2pa.soft-binding alg com.adobe.trustmark.Q/C/P/F"
+
+[marker.match]
+regex = '^com\.adobe\.trustmark\.[QCPF]$'
+applies_to = "c2pa.soft-binding alg"
+
+[[marker]]
+id = "adobe-ps-xmp"
+group = "devices-apps"
+platforms = ["adobe-photoshop"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "xmpMM:History/DocumentAncestors link the file to other documents of the same user; older versions write file paths (user name in path); photoshop:AuthorsPosition, dc:creator if filled"
+privacy_by = "researcher"
+location_text = "XMP xmp:CreatorTool, xmpMM:History, photoshop:DocumentAncestors; APP13 Photoshop 3.0\\0; APP14 Adobe"
+example = "Adobe Photoshop <ver> (Windows)"
+meaning = "edited in Photoshop"
+how_to_detect = "XMP/APP parse"
+detection = "static"
+signals_needed = ["xmp-property", "jpeg-segment"]
+confidence = "verified"
+confidence_note = "verified (ExifTool namespaces) / secondary (values)"
+last_seen = "2026-12"
+seen_note = "long-standing"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/exiftool/exiftool (lib/Image/ExifTool/XMP.pm)", "https://github.com/contentauth/c2pa-rs (sdk/src/asset_handlers/jpeg_io.rs)"]
+samples = ["Adobe Photoshop 26.0 (Windows)"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.adobe.com/xap/1.0/"
+property = "xmp:CreatorTool, xmpMM:History, photoshop:DocumentAncestors"
+
+[marker.match]
+regex = '^Adobe Photoshop '
+
+[[marker]]
+id = "adobe-lr-crs"
+group = "devices-apps"
+platforms = ["adobe-lightroom", "adobe-camera-raw"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None (edit settings); lr:hierarchicalSubject keywords may contain names of people"
+privacy_by = "researcher"
+location_text = "XMP crs:* (http://ns.adobe.com/camera-raw-settings/1.0/)"
+example = "crs:Version, crs:ProcessVersion"
+meaning = "Camera Raw / Lightroom development"
+how_to_detect = "XMP parse"
+detection = "static"
+signals_needed = ["xmp-property"]
+confidence = "verified"
+confidence_note = "verified"
+last_seen = "2026-12"
+seen_note = "long-standing"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/exiftool/exiftool (lib/Image/ExifTool/XMP.pm)"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.adobe.com/camera-raw-settings/1.0/"
+property = "crs:Version, crs:ProcessVersion"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "microsoft-c2pa"
+group = "ai-generators"
+platforms = ["bing-image-creator", "microsoft-designer", "copilot", "azure-openai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None known"
+privacy_by = "researcher"
+location_text = "C2PA (Bing Image Creator, Designer, Copilot, Azure)"
+example = "—"
+meaning = "Microsoft AI image"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2023-05"
+last_seen = "2026"
+seen_note = "2023-05 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://create.microsoft.com/en-us/learn/articles/designer-content-credentials", "TechCrunch 2023-05-23"]
+
+[marker.location]
+kind = "c2pa"
+field = "manifest store"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "microsoft-invismark"
+group = "ai-generators"
+platforms = ["microsoft"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "Unknown payload; may be an id resolvable by Microsoft"
+privacy_by = "researcher"
+location_text = "invisible watermark"
+example = "soft binding com.microsoft.invismark.1"
+meaning = "Microsoft watermark"
+how_to_detect = "proprietary, not offline"
+detection = "not-offline"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified (registration)"
+first_seen = "2025-10-12"
+last_seen = "2025-10-12"
+seen_note = "2025-10 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/c2pa-org/softbinding-algorithm-list"]
+
+[marker.location]
+kind = "pixels"
+note = "announced by c2pa.soft-binding alg com.microsoft.invismark.1"
+
+[marker.match]
+exact = "com.microsoft.invismark.1"
+applies_to = "c2pa.soft-binding alg"
+
+[[marker]]
+id = "midjourney-meta"
+group = "ai-generators"
+platforms = ["midjourney"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender", "identifies-post"]
+strength = "direct"
+privacy_detail = "Author = Midjourney user name, Job ID resolves to the account's job page (identifies-post), prompt text"
+privacy_by = "researcher"
+location_text = "PNG text / XMP Description, Author, XMP DigitalImageGUID, IPTC DST"
+example = "prompt + Job ID: <uuid>; trainedAlgorithmicMedia"
+meaning = "Midjourney output"
+how_to_detect = "text/XMP parse"
+detection = "static"
+signals_needed = ["png-text", "xmp-property"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2024"
+last_seen = "2026"
+seen_note = "2024 – ?"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://bushe.co/answers/detect-midjourney-images-from-metadata/", "https://docs.midjourney.com/hc/en-us/articles/48207461163661-Content-Authenticity"]
+samples = ["<prompt> --v 7 Job ID: 00000000-0000-4000-8000-000000000000"]
+
+[marker.location]
+kind = "xmp"
+namespace = "(PNG text / XMP)"
+property = "Description, Author, DigitalImageGUID"
+
+[marker.match]
+regex = 'Job ID: [0-9a-f-]{36}'
+
+[[marker]]
+id = "sd-a1111-parameters"
+group = "ai-generators"
+platforms = ["automatic1111", "forge", "sd-next"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "identifies-sender weakly: prompt text, model/LoRA names, sometimes local file paths and user-specific extension settings"
+privacy_by = "researcher"
+location_text = "PNG tEXt key parameters"
+example = "…\\nNegative prompt: …\\nSteps: 20, Sampler: …, CFG scale: 7, Seed: …, Size: 512x512, Model hash: …"
+meaning = "A1111/Forge/SD.Next generation"
+how_to_detect = "chunk parse, regex Steps: \\d+, Sampler:"
+detection = "static"
+signals_needed = ["png-text"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12"
+seen_note = "2022 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/AUTOMATIC1111/stable-diffusion-webui (modules/images.py)"]
+samples = ["<prompt>\nNegative prompt: <text>\nSteps: 20, Sampler: Euler a, CFG scale: 7, Seed: 1, Size: 512x512"]
+
+[marker.location]
+kind = "png-chunk"
+chunk = "tEXt"
+key = "parameters"
+
+[marker.match]
+regex = 'Steps: \d+, Sampler: '
+
+[[marker]]
+id = "sd-a1111-usercomment"
+group = "ai-generators"
+platforms = ["automatic1111"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "As sd-a1111-parameters"
+privacy_by = "researcher"
+location_text = "EXIF 0x9286 UserComment"
+example = "UNICODE\\0 + parameters text"
+meaning = "A1111 generation"
+how_to_detect = "EXIF parse"
+detection = "static"
+signals_needed = ["exif-tag"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12"
+seen_note = "2022 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/AUTOMATIC1111/stable-diffusion-webui (modules/images.py)"]
+samples = ["<prompt>\nSteps: 30, Sampler: DPM++ 2M, CFG scale: 5"]
+
+[marker.location]
+kind = "exif"
+ifd = "ExifIFD"
+tag = "0x9286"
+
+[marker.match]
+regex = 'Steps: \d+, Sampler: '
+
+[[marker]]
+id = "sd-comfyui"
+group = "ai-generators"
+platforms = ["comfyui"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "identifies-sender weakly: workflow JSON often contains local file paths (user name in path), model file names, custom node names"
+privacy_by = "researcher"
+location_text = "PNG tEXt keys prompt, workflow"
+example = "JSON node graph (\"class_type\": \"KSampler\" …)"
+meaning = "ComfyUI generation"
+how_to_detect = "chunk parse + JSON"
+detection = "static"
+signals_needed = ["png-text"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2023"
+last_seen = "2026-12"
+seen_note = "2023 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/comfyanonymous/ComfyUI (nodes.py)"]
+samples = ["{\"3\": {\"class_type\": \"KSampler\", \"inputs\": {}}}"]
+
+[marker.location]
+kind = "png-chunk"
+chunk = "tEXt"
+key = "prompt, workflow"
+
+[marker.match]
+regex = '"class_type"\s*:'
+
+[[marker]]
+id = "sd-invokeai"
+group = "ai-generators"
+platforms = ["invokeai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "As sd-a1111-parameters"
+privacy_by = "researcher"
+location_text = "PNG text invokeai_metadata (older invokeai_graph, sd-metadata, Dream)"
+example = "JSON"
+meaning = "InvokeAI generation"
+how_to_detect = "chunk parse"
+detection = "static"
+signals_needed = ["png-text"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12"
+seen_note = "2022 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/invoke-ai/InvokeAI (image_files_disk.py)", "https://github.com/receyuki/stable-diffusion-prompt-reader"]
+
+[marker.location]
+kind = "png-chunk"
+chunk = "tEXt"
+key = "invokeai_metadata (older invokeai_graph, sd-metadata, Dream)"
+
+[marker.match]
+any_of = ["invokeai_metadata", "invokeai_graph", "sd-metadata", "Dream"]
+applies_to = "text chunk key"
+
+[[marker]]
+id = "novelai-legacy"
+group = "ai-generators"
+platforms = ["novelai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "identifies-sender weakly: prompt; Source field model; no account id known"
+privacy_by = "researcher"
+location_text = "PNG text Software, Description, Comment"
+example = "Software=NovelAI, Comment JSON with uc, steps, scale, seed"
+meaning = "NovelAI generation"
+how_to_detect = "chunk parse"
+detection = "static"
+signals_needed = ["png-text"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12"
+seen_note = "2022 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/AUTOMATIC1111/stable-diffusion-webui (modules/images.py, NovelAI parser)"]
+
+[marker.location]
+kind = "png-chunk"
+chunk = "tEXt"
+key = "Software"
+
+[marker.match]
+exact = "NovelAI"
+
+[[marker]]
+id = "novelai-stealth"
+group = "ai-generators"
+platforms = ["novelai"]
+media = ["image"]
+paths = ["export"]
+privacy = ["identifies-sender"]
+strength = "weak"
+privacy_detail = "As novelai-legacy (prompt, settings) — hidden in pixels"
+privacy_by = "researcher"
+location_text = "LSB of alpha channel (column-major)"
+example = "magic stealth_pngcomp / stealth_pnginfo, then length + gzip JSON"
+meaning = "NovelAI metadata hidden in pixels (benign LSB payload)"
+how_to_detect = "needs pixel (alpha) decoding; magic string confirms"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2023"
+last_seen = "2026-12"
+seen_note = "2023 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/NovelAI/novelai-image-metadata"]
+
+[marker.location]
+kind = "pixels"
+note = "LSB of the alpha channel, column-major"
+
+[marker.match]
+any_of = ["stealth_pngcomp", "stealth_pnginfo"]
+
+[[marker]]
+id = "sd-iwm-v1"
+group = "ai-generators"
+platforms = ["stable-diffusion"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None (constant payload)"
+privacy_by = "researcher"
+location_text = "invisible watermark (DWT+DCT)"
+example = "bytes StableDiffusionV1"
+meaning = "SD 1.x reference script output"
+how_to_detect = "open decoder, needs pixel decoding"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2022"
+last_seen = "2026-12"
+seen_note = "2022 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/CompVis/stable-diffusion (scripts/txt2img.py)", "https://github.com/ShieldMnt/invisible-watermark"]
+
+[marker.location]
+kind = "pixels"
+note = "invisible-watermark dwtDct"
+
+[marker.match]
+exact = "StableDiffusionV1"
+
+[[marker]]
+id = "sd-iwm-sdxl"
+group = "ai-generators"
+platforms = ["stable-diffusion"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None (constant payload)"
+privacy_by = "researcher"
+location_text = "invisible watermark (DWT+DCT)"
+example = "48 bits 101100111110110010010000011110111011000110011110"
+meaning = "SDXL (diffusers/SGM) output"
+how_to_detect = "open decoder, needs pixel decoding"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2023"
+last_seen = "2026-12"
+seen_note = "2023 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/huggingface/diffusers (pipelines/stable_diffusion_xl/watermark.py)", "https://github.com/ShieldMnt/invisible-watermark"]
+
+[marker.location]
+kind = "pixels"
+note = "invisible-watermark dwtDct, 48 bits"
+
+[marker.match]
+exact = "101100111110110010010000011110111011000110011110"
+
+[[marker]]
+id = "meta-videoseal"
+group = "ai-generators"
+platforms = ["meta", "third-party"]
+media = ["video", "image"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "Depends on deployer: 256-bit payload is free-form and can encode a user/session id; open decoder reveals the bits, not their meaning"
+privacy_by = "researcher"
+location_text = "invisible watermark"
+example = "VideoSeal 256-bit / PixelSeal"
+meaning = "Meta + third-party watermark"
+how_to_detect = "open MIT model, pixel decoding"
+detection = "needs-pixel-decoding"
+signals_needed = []
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2024-12"
+last_seen = "2026-12"
+seen_note = "2024-12 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/facebookresearch/videoseal", "https://arxiv.org/abs/2412.09492"]
+
+[marker.location]
+kind = "pixels"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "apple-content-id"
+group = "devices-apps"
+platforms = ["apple-ios"]
+media = ["image", "video"]
+paths = ["app-camera"]
+privacy = ["identifies-sender", "device/location"]
+strength = "weak"
+privacy_detail = "identifies-sender indirectly: UUID links still and video and the original library item; same UUID in two shared files proves same source"
+privacy_by = "researcher"
+location_text = "MakerNote 0x0011; MOV mdta com.apple.quicktime.content.identifier"
+example = "same UUID in both files"
+meaning = "Live Photo pairing"
+how_to_detect = "MakerNote / Keys parse"
+detection = "static"
+signals_needed = ["exif-tag", "bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2015"
+last_seen = "2025-03-11"
+seen_note = "iOS 9 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://exiftool.org/TagNames/Apple.html", "https://exiftool.org/TagNames/QuickTime.html"]
+samples = ["00000000-0000-4000-8000-000000000000"]
+
+[marker.location]
+kind = "exif"
+ifd = "Apple MakerNote"
+tag = "0x0011 ContentIdentifier; MOV mdta com.apple.quicktime.content.identifier"
+
+[marker.match]
+regex = '^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$'
+
+[[marker]]
+id = "apple-qt-keys"
+group = "devices-apps"
+platforms = ["apple-ios"]
+media = ["video"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "direct"
+privacy_detail = "GPS (location.ISO6709), device make/model, iOS version, lens, creation time"
+privacy_by = "researcher"
+location_text = "moov/meta/keys + ilst"
+example = "com.apple.quicktime.make/model/software/creationdate/location.ISO6709/live-photo.*/camera.lens_model"
+meaning = "device, OS, location"
+how_to_detect = "Keys parse"
+detection = "static"
+signals_needed = ["bmff-metadata"]
+confidence = "verified"
+confidence_note = "verified"
+last_seen = "2026-12"
+seen_note = "long-standing"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://exiftool.org/TagNames/QuickTime.html"]
+samples = ["com.apple.quicktime.location.ISO6709", "com.apple.quicktime.model"]
+
+[marker.location]
+kind = "bmff-metadata"
+path = "moov/meta/keys + ilst"
+key = "com.apple.quicktime.location.ISO6709, .make, .model, .software, .creationdate"
+
+[marker.match]
+regex = '^com\.apple\.quicktime\.(?:location\.ISO6709|make|model|software|creationdate)$'
+applies_to = "key name"
+
+[[marker]]
+id = "apple-makernote"
+group = "devices-apps"
+platforms = ["apple-ios"]
+media = ["image"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Device model/camera, motion data; ImageUniqueID/PhotoIdentifier/BurstUUID link files to one device library"
+privacy_by = "researcher"
+location_text = "EXIF MakerNote Apple iOS\\0"
+example = "BurstUUID, ImageUniqueID, PhotoIdentifier, AccelerationVector, ImageCaptureType, SemanticStyle"
+meaning = "capture details, device identifiers"
+how_to_detect = "MakerNote parse"
+detection = "static"
+signals_needed = ["exif-tag"]
+confidence = "verified"
+confidence_note = "verified"
+last_seen = "2025-03-11"
+seen_note = "long-standing"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://exiftool.org/TagNames/Apple.html"]
+
+[marker.location]
+kind = "exif"
+ifd = "ExifIFD"
+tag = "0x927C MakerNote (header 'Apple iOS')"
+
+[marker.match]
+hex = "4170706C6520694F5300"
+
+[[marker]]
+id = "apple-gainmap"
+group = "devices-apps"
+platforms = ["apple-ios"]
+media = ["image"]
+paths = ["app-camera"]
+privacy = ["none"]
+privacy_detail = "Nothing about a person: it shows which platform, app or tool processed the file"
+privacy_by = "researcher"
+location_text = "aux image + XMP HDRGainMap (http://ns.apple.com/HDRGainMap/1.0/); URN urn:com:apple:photo:2020:aux:hdrgainmap"
+example = "—"
+meaning = "Apple HDR gain map"
+how_to_detect = "HEIF item/aux parse; JPEG MPF"
+detection = "static"
+signals_needed = ["xmp-property", "trailer"]
+confidence = "verified"
+confidence_note = "verified (namespace) / secondary (URN)"
+first_seen = "2020"
+last_seen = "2026-12"
+seen_note = "iOS 14.1 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/exiftool/exiftool (lib/Image/ExifTool/XMP.pm)"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://ns.apple.com/HDRGainMap/1.0/"
+property = "HDRGainMap:HDRGainMapVersion"
+note = "aux image urn:com:apple:photo:2020:aux:hdrgainmap"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "samsung-seft-ai"
+group = "devices-apps"
+platforms = ["samsung"]
+media = ["image"]
+paths = ["app-camera", "export"]
+privacy = ["device/location", "identifies-sender"]
+strength = "direct"
+privacy_detail = "MCC_Data (country of SIM), Image_UTC_Data (time), Original_Path_Hash_Key (hash of original path), PhotoEditor_Re_Edit_Data (can restore the pre-edit image, e.g. removed objects)"
+privacy_by = "researcher"
+location_text = "SEFT trailer entries; C2PA on Galaxy AI edits"
+example = "PhotoEditor_Re_Edit_Data, Original_Path_Hash_Key, MCC_Data, Watermark_Info; visible label \"AI-generated content\""
+meaning = "edit history, region (MCC), AI edit"
+how_to_detect = "trailer parse (already in FILia) + C2PA"
+detection = "static"
+signals_needed = ["trailer"]
+confidence = "verified"
+confidence_note = "verified (trailer) / secondary (C2PA)"
+first_seen = "2024"
+last_seen = "2026-11"
+seen_note = "S24/S25 (2024/25) – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/exiftool/exiftool (lib/Image/ExifTool/Samsung.pm)", "TechCrunch 2025-01-22"]
+
+[marker.location]
+kind = "trailer"
+name = "SEFT"
+note = "entries MCC_Data, Image_UTC_Data, Original_Path_Hash_Key, PhotoEditor_Re_Edit_Data, Watermark_Info"
+
+[marker.match]
+any_of = ["MCC_Data", "PhotoEditor_Re_Edit_Data", "Original_Path_Hash_Key", "Image_UTC_Data", "Watermark_Info"]
+applies_to = "SEFT entry name"
+
+[[marker]]
+id = "sony-c2pa"
+group = "devices-apps"
+platforms = ["sony"]
+media = ["image", "video"]
+paths = ["app-camera"]
+privacy = ["identifies-sender", "device/location"]
+strength = "direct"
+privacy_detail = "Per-camera signing certificate (licence bought per camera/organisation); camera model, serial possibly"
+privacy_by = "researcher"
+location_text = "C2PA (+ 3D depth data in video)"
+example = "—"
+meaning = "Sony camera authenticity"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2025-01"
+last_seen = "2026-12-02"
+seen_note = "stills 2025-01, video 2025-10 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://pro.sony/en_GB/press/video-authenticity-launch", "PetaPixel 2025-10-30"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer certificate (per camera / licensee)"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "leica-c2pa"
+group = "devices-apps"
+platforms = ["leica"]
+media = ["image"]
+paths = ["app-camera"]
+privacy = ["identifies-sender", "device/location"]
+strength = "direct"
+privacy_detail = "Device certificate, artist/copyright if set in camera"
+privacy_by = "researcher"
+location_text = "C2PA"
+example = "—"
+meaning = "Leica M11-P etc."
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2023-10"
+last_seen = "2026-02"
+seen_note = "2023-10 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["c2paviewer.com (2026-02)"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer certificate (per device)"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "nikon-c2pa"
+group = "devices-apps"
+platforms = ["nikon"]
+media = ["image"]
+paths = ["app-camera"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "Per-camera certificate (revoked)"
+privacy_by = "researcher"
+location_text = "C2PA (Z6III fw 2.00)"
+example = "—"
+meaning = "certificates revoked 2025-09"
+how_to_detect = "C2PA parse + revocation"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "secondary"
+confidence_note = "secondary"
+first_seen = "2025-08"
+last_seen = "2025-09"
+seen_note = "2025-08 – suspended"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["PetaPixel 2025-09-04 and 2025-09-22"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer certificate (revoked 2025-09)"
+
+[marker.match]
+present = true
+
+[[marker]]
+id = "gimp-xmp"
+group = "devices-apps"
+platforms = ["gimp"]
+media = ["image"]
+paths = ["export"]
+privacy = ["device/location"]
+strength = "weak"
+privacy_detail = "device/location weakly: OS platform and GIMP version; xmpMM:History instance ids"
+privacy_by = "researcher"
+location_text = "EXIF Software; XMP GIMP:API/Platform/TimeStamp/Version (http://www.gimp.org/xmp/); xmpMM:History"
+example = "GIMP 3.0.x"
+meaning = "edited in GIMP"
+how_to_detect = "EXIF/XMP parse"
+detection = "static"
+signals_needed = ["xmp-property", "exif-tag"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2018"
+last_seen = "2026-12"
+seen_note = "2.10 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://gitlab.gnome.org/GNOME/gimp (libgimp/gimpimagemetadata.c, libgimpbase/gimpmetadata.c)"]
+samples = ["GIMP 3.0.4"]
+
+[marker.location]
+kind = "xmp"
+namespace = "http://www.gimp.org/xmp/"
+property = "GIMP:API, GIMP:Platform, GIMP:TimeStamp, GIMP:Version"
+
+[marker.match]
+regex = '^GIMP \d+\.\d+'
+applies_to = "EXIF Software / xmp:CreatorTool"
+
+[[marker]]
+id = "snapseed-c2pa"
+group = "devices-apps"
+platforms = ["snapseed"]
+media = ["image"]
+paths = ["export"]
+privacy = ["none"]
+privacy_detail = "None known"
+privacy_by = "researcher"
+location_text = "C2PA CN=Snapseed, O=Google LLC"
+example = "—"
+meaning = "edited in Snapseed"
+how_to_detect = "C2PA parse"
+detection = "static"
+signals_needed = ["c2pa"]
+confidence = "verified"
+confidence_note = "verified"
+first_seen = "2026-08"
+last_seen = "2026-12-18"
+seen_note = "2026-08 – now"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://github.com/c2pa-org/conformance-public"]
+samples = ["CN=Snapseed, O=Google LLC"]
+
+[marker.location]
+kind = "c2pa"
+field = "signer CN=Snapseed, O=Google LLC"
+
+[marker.match]
+regex = 'CN=Snapseed, O=Google LLC'
+
+[[marker]]
+id = "kling-mark"
+group = "ai-generators"
+platforms = ["kling"]
+media = ["image", "video"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "Unknown: the content or payload is not published"
+privacy_by = "researcher"
+location_text = "\"digital identity\" (watermark, possibly metadata)"
+example = "—"
+meaning = "Kling output"
+how_to_detect = "unknown; vendor detector only"
+detection = "unknown"
+signals_needed = []
+confidence = "unverified"
+confidence_note = "unverified"
+seen_note = "?"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["https://kling.ai/docs/ai-content-detection"]
+
+[marker.location]
+kind = "pixels"
+note = "'digital identity'; possibly metadata too"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "apple-imageplayground"
+group = "ai-generators"
+platforms = ["apple-image-playground"]
+media = ["image"]
+paths = ["export"]
+privacy = ["unknown"]
+privacy_detail = "Unknown: the content or payload is not published"
+privacy_by = "researcher"
+location_text = "metadata (EXIF/IPTC/C2PA not stated)"
+example = "—"
+meaning = "Apple AI output"
+how_to_detect = "unknown"
+detection = "unknown"
+signals_needed = []
+confidence = "unverified"
+confidence_note = "unverified"
+first_seen = "2024-12"
+last_seen = "2024-12"
+seen_note = "iOS 18.2 (2024-12)"
+checked = 2026-12-18
+research_note = "provenance-ai-devices.md"
+sources = ["AppleInsider forum (secondary)"]
+
+[marker.location]
+kind = "unknown"
+note = "EXIF, IPTC or C2PA not stated"
+
+[marker.match]
+profile = true
+
+[[marker]]
+id = "any-exif-gps"
+group = "devices-apps"
+platforms = ["any-camera"]
+media = ["image"]
+paths = ["send-as-file", "app-camera", "upload-download"]
+privacy = ["device/location", "identifies-sender"]
+strength = "direct"
+privacy_detail = "the sender's position when the photo was taken (and, with Make/Model/DateTimeOriginal, the device and the time). Survives every path that delivers the original bytes: WhatsApp/Messenger document, Telegram file and Desktop small-JPEG pass-through, Threema/Signal file sending (to test), WeChat and LINE 'original', iMessage with location on; also camera make and model on Slack"
+privacy_by = "catalogue"
+location_text = "EXIF GPS IFD (APP1 Exif in JPEG; Exif item in HEIC; eXIf chunk in PNG); also XMP exif:GPS*"
+example = "GPSLatitude, GPSLongitude, GPSAltitude, GPSTimeStamp present"
+meaning = "the camera's GPS position of the shot; not a platform marker, but the most direct personal data that send-as-file paths keep"
+how_to_detect = "parse EXIF; GPS IFD pointer present and coordinates non-zero"
+detection = "static"
+signals_needed = ["exif-tag"]
+confidence = "verified"
+confidence_note = "verified (EXIF standard); which send paths keep it: partly unverified (test plan)"
+last_seen = "2026-12-18"
+seen_note = "EXIF 2.x - now; added by the catalogue from the notes' privacy sections"
+checked = 2026-12-18
+sources = ["https://exiftool.org/TagNames/GPS.html", "docs/research/platform-markers/meta.md (privacy item 9)", "docs/research/platform-markers/messengers.md (Privacy)"]
+
+[marker.location]
+kind = "exif"
+ifd = "GPS IFD"
+tag = "0x8825 GPSInfo (GPSLatitude 0x0002, GPSLongitude 0x0004)"
+
+[marker.match]
+present = true
