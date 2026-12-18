@@ -287,9 +287,15 @@ def check_markers() -> int:
     for k in doc.keys() - {"catalogue", "marker"}:
         err(rel, f"unknown table `{k}`")
     cat = doc.get("catalogue", {})
-    for k in ("name", "version", "updated", "page"):
+    for k in ("name", "licence", "attribution", "version", "updated", "page"):
         if k not in cat:
             err(rel, f"[catalogue] needs `{k}`")
+    for k in cat.keys() - {"name", "licence", "attribution", "version", "updated", "page"}:
+        err(rel, f"[catalogue] has unknown key `{k}`")
+    if cat.get("licence") != "CC-BY-SA-4.0":
+        err(rel, "[catalogue] licence must be \"CC-BY-SA-4.0\" (owner, 18 Dec 2026)")
+    if not (path.parent / "LICENSE").is_file():
+        err("platforms/LICENSE", "missing: the catalogue's CC BY-SA 4.0 notice")
     if not re.fullmatch(r"\d{4}\.\d{2}\.\d+", str(cat.get("version", ""))):
         err(rel, "[catalogue] version must look like YYYY.MM.N")
     if not isinstance(cat.get("updated"), datetime.date):

@@ -10,6 +10,8 @@
   FILia does not emit the field-level signals it needs. `tools/validate.py` checks it (keys, allowed
   values, unique ids, expressions compile without look-around and match their synthetic samples,
   dates); `tools/markers_md.py` prints the tables of FILia's docs/PLATFORM-MARKERS.md.
+- The catalogue (`platforms/`) is licensed CC BY-SA 4.0 (`platforms/LICENSE`, owner 18 Dec 2026);
+  the rest of the repository stays AGPL-3.0-or-later.
 
 - Vocabulary: signal `trailing:padding`, which FILia has produced since 0.1.2 for more than 4 KiB of
   zero or 0xFF bytes after an image or video, but which was missing from the list. No rule uses

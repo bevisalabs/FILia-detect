@@ -1,6 +1,10 @@
 # Platform and provenance markers: what platforms, messengers, AI generators, cameras and apps
 # write into the images and videos they deliver.
 #
+# Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/legalcode), see LICENSE in
+# this folder; not the repository's AGPL. Attribution: "FILia platform-marker catalogue,
+# bevisalabs, CC BY-SA 4.0". Quoted CC BY sources keep their attribution (LICENSE).
+#
 # This is the data of FILia's catalogue; the readable page is FILia's docs/PLATFORM-MARKERS.md
 # (it explains every field and the privacy rule). Checked by tools/validate.py.
 #
@@ -53,6 +57,8 @@
 
 [catalogue]
 name = "filia-platform-markers"
+licence = "CC-BY-SA-4.0"
+attribution = "FILia platform-marker catalogue, bevisalabs, CC BY-SA 4.0"
 version = "2026.12.1"
 updated = 2026-12-18
 page = "https://github.com/bevisalabs/FILia/blob/dev/docs/PLATFORM-MARKERS.md"

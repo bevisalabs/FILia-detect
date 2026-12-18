@@ -7,6 +7,8 @@
 
 The page in FILia is the readable side of the catalogue; regenerate its tables with this script
 after changing the data, so both say the same. Python 3.11+, nothing else.
+
+The printed tables are part of the catalogue: CC BY-SA 4.0, see platforms/LICENSE.
 """
 
 from __future__ import annotations
