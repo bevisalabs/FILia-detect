@@ -11,6 +11,6 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       # the runner's Python (3.12+) has tomllib; nothing to install
       - run: python3 tools/validate.py

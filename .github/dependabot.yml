@@ -1,0 +1,13 @@
+# Version updates for FILia-detect. The repository has no package dependencies
+# (tools/ use Python's standard library only), so only the CI actions are watched.
+# Security updates are a repository setting and stay on.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
