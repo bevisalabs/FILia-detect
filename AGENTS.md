@@ -35,5 +35,5 @@ python3 tools/validate.py          # must end with 0 error(s), 0 warning(s)
 ```
 
 Every rule change: test cases, a raised ruleset `version` (`YYYY.MM.N`), a CHANGELOG line.
-Work on a branch, pull requests against `main`; then update the submodule `detect/` in FILia.
+Work on a branch, pull requests against `dev`; then update the submodule `detect/` in FILia.
 Do not weaken or delete test cases to make validation pass, and never add real malware here.
