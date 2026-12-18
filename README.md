@@ -27,7 +27,9 @@ anomaly is not proof of an attack.
 | [`schema/vocabulary.toml`](schema/vocabulary.toml) | the signals, regions and content types FILia produces, with the version that introduced them |
 | [`AGENTS.md`](AGENTS.md) | guidance for AI agents working on the rules |
 | [`docs/FORMAT.md`](docs/FORMAT.md) | rule and test case format, severity guide, loading |
-| [`tools/validate.py`](tools/validate.py) | checks structure, ids, vocabulary, coverage and runs the cases (Python 3.11+, no dependencies) |
+| [`platforms/markers.toml`](platforms/markers.toml) | the platform and provenance marker catalogue: what Meta, TikTok, messengers, AI generators, cameras and apps write into files, privacy first (data only, no rule uses it yet); licensed **CC BY-SA 4.0** ([`platforms/LICENSE`](platforms/LICENSE)), not AGPL; readable page: FILia's [docs/PLATFORM-MARKERS.md](https://github.com/bevisalabs/FILia/blob/dev/docs/PLATFORM-MARKERS.md) |
+| [`tools/validate.py`](tools/validate.py) | checks structure, ids, vocabulary, coverage and runs the cases, and checks the marker catalogue (Python 3.11+, no dependencies) |
+| [`tools/markers_md.py`](tools/markers_md.py) | prints the catalogue's tables for PLATFORM-MARKERS.md |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | adding or changing a rule, versions, releasing to FILia |
 
 ## filia-media at a glance
@@ -77,3 +79,5 @@ cases again with the real engine when the submodule is updated.
 ## License
 
 AGPL-3.0-or-later ([LICENSE](LICENSE)): the GNU Affero General Public License, version 3 or (at your option) any later version. The project owner plans to offer FILia under other terms as well (dual licensing, for example for a hosted media-analysis service); contributions are therefore accepted only under the [contributor licence agreement](CLA.md) (draft, pending legal review).
+
+Exception: the platform-marker catalogue in [`platforms/`](platforms) is licensed CC BY-SA 4.0 ([`platforms/LICENSE`](platforms/LICENSE); owner, 18 Dec 2026).

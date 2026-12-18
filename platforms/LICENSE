@@ -1,0 +1,32 @@
+FILia platform-marker catalogue
+Copyright (c) 2026 bevisalabs
+
+The files in this folder (platforms/markers.toml and the tables generated from it, e.g. by
+tools/markers_md.py), together with FILia's docs/PLATFORM-MARKERS.md and the research notes in
+FILia's docs/research/platform-markers/, are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0):
+
+    https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution when you reuse or adapt them:
+
+    FILia platform-marker catalogue, bevisalabs, CC BY-SA 4.0
+    (https://github.com/bevisalabs/FILia/blob/dev/docs/PLATFORM-MARKERS.md)
+
+Adaptations must be shared under the same licence. This licence covers the catalogue only; the
+code, rules and other files of this repository stay under AGPL-3.0-or-later (../LICENSE).
+Decision of the owner, 18 Dec 2026.
+
+Third-party material quoted in the catalogue keeps its own attribution:
+
+- TikTok values: Lo Faro, Guarnera, Battiato, "Forensic Attribution of TikTok Video Provenance
+  Through Metadata and Re-Encoding Analysis", WDF 2026, CEUR-WS Vol-4329,
+  https://ceur-ws.org/Vol-4329/paper2.pdf, CC BY 4.0.
+- C2PA Conforming Products List, https://github.com/c2pa-org/conformance-public, and C2PA Soft
+  Binding Algorithm List, https://github.com/c2pa-org/softbinding-algorithm-list, c2pa-org,
+  CC-BY-4.0 (cited; any later import keeps this attribution).
+- IPTC Digital Source Type vocabulary, https://cv.iptc.org/newscodes/digitalsourcetype/, IPTC,
+  CC BY 4.0.
+
+ExifTool documentation and source are cited, never copied; the catalogue states facts (tag ids,
+box names) in its own words. Every entry lists its sources in `sources`.
