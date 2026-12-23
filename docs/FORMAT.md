@@ -9,7 +9,8 @@ the rules look at.
 1. **Scope:** the **name** of every file (since FILia 0.1.3); the **content** by default of
    files with a photo or video extension (`jpg`, `heic`, `png`, `mp4`, `mov`, `mkv`, …) and,
    since 0.1.5, of PDFs and archives (`pdf`, `zip`, `7z`, `tar`, `gz`, `tgz`, `bz2`, `xz`, `zst`,
-   `rar`, …); `filia inspect --all-files` checks the content of every file.
+   `rar`, …), and since 0.2.0 of audio files (`wav`, `aiff`, `mp3`, `aac`, `m4a`, `flac`, `ogg`,
+   `opus`, …); `filia inspect --all-files` checks the content of every file.
 2. **Built-in format checks** identify the real type from the content, then follow the file's
    structure through its whole length without decoding pixels (no size limit since 0.1.5; a
    time limit per file, `limit` signal when it is reached). Archives, compressed files, PDF

@@ -40,3 +40,9 @@ rule = "FM-010"
 fires = false
 signals = ["samsung-trailer"]
 note = "Samsung SEFT data is a legitimate trailer"
+
+[[case]]
+rule = "FM-013"
+fires = true
+signals = ["trailing:audio"]
+note = "an MP3 appended after the end of a WAV file"

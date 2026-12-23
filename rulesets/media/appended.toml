@@ -38,4 +38,4 @@ id = "FM-013"
 severity = "low"
 title = "Unexplained data after the end of the image"
 description = "Data follows the end of the image or video that is not a known trailer (motion photo, Samsung data). Often left by editing tools; can also hide content."
-signals = ["trailing:unknown", "trailing:text", "trailing:document", "trailing:image", "trailing:video"]
+signals = ["trailing:unknown", "trailing:text", "trailing:document", "trailing:image", "trailing:video", "trailing:audio"]

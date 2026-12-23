@@ -1,0 +1,106 @@
+# filia-media / Hidden data in audio files
+#
+# What the audio walks of FILia 0.2 find in WAV, AIFF, MP3, AAC, FLAC and Ogg files: payloads
+# written into the samples of uncompressed PCM (counted as raw bytes, nothing is decoded), the
+# traces that consumer steganography tools leave in the structure, filler that is not empty,
+# blocks and streams no tool writes, data between frames, and header bits used as a channel.
+# Owner decisions of 23 Dec 2026 (FILia docs/ARCHITECTURE.md section 0.2): the host may count
+# bytes and bit planes of WAV/AIFF sample data; audio is checked by default.
+#
+# Thresholds of FM-140, FM-142 and FM-143 are PROVISIONAL (23 Dec 2026) until they are measured
+# on a clean corpus of at least 30,000 audio files (FILia: cargo run -p filia-inspect --example
+# audio-stats -- FOLDER). Gate: a rule goes above info only with 0 hits on that corpus.
+#
+# Reserved in this range by the plan (FILia reports/"Hidden audio signatures static checks"):
+# FM-149 MP3 ancillary data, FM-150 LAME CRC, FM-151 risky codec, FM-152 exploit configurations.
+#
+# Rule ids in this file: FM-140 … FM-159. Format: docs/FORMAT.md.
+# Every rule needs at least one test case in tests/media/audio.toml.
+
+[category]
+id = "audio"
+title = "Hidden data in audio files"
+ids = "FM-140..FM-159"
+
+[[rule]]
+id = "FM-140"
+severity = "high"
+title = "Text payload in place of audio samples"
+description = "At least 99.9 % of the bytes of the sample data of an uncompressed WAV or AIFF file are Base64 characters. Real samples use every byte value; this is text stored where the sound should be. Malware loaders used this in 2026 to carry an encoded program inside a 'ringtone' (TeamPCP/telnyx, SANS ISC 21 Apr 2026)."
+references = ["https://isc.sans.edu/diary.html?date=2026-04-21", "https://aikido.dev/blog/telnyx-pypi-compromised-teampcp-canisterworm"]
+signals = ["audio:data-base64"]
+
+[[rule]]
+id = "FM-141"
+severity = "medium"
+title = "DeepSound hidden data"
+description = "The sample data holds the header of DeepSound, a free Windows tool that hides files (optionally AES-encrypted) in the low bits of WAV samples. The detail says the quality mode and whether the payload is encrypted. FILia identifies the header only; it does not extract or crack anything."
+references = ["https://raw.githubusercontent.com/openwall/john/bleeding-jumbo/run/deepsound2john.py"]
+signals = ["audio:deepsound"]
+
+[[rule]]
+id = "FM-142"
+severity = "low"
+title = "Noise-like sample data"
+description = "The high bytes of the samples are as random as encrypted data. Real music and speech are far from that; encrypted payloads written as 'white noise' samples are not (Cylance, 'Hiding Beneath the WAV', 2019). Genuine white or pink noise tracks and full-scale test signals look the same, hence low severity. Threshold provisional."
+references = ["https://threatpost.com/wavs-hide-malware/149240"]
+signals = ["audio:data-noise"]
+
+[[rule]]
+id = "FM-143"
+severity = "medium"
+title = "Only the lowest bit carries content"
+description = "In 24- or 32-bit PCM all but the lowest bit of the low byte are zero while that bit is set about half the time, or a long 'silence' holds only the values 0 and +1. Recorders, dither and converters touch several low bits and produce -1 as often as +1; least-significant-bit steganography (WavSteg, stegpy, S-Tools, SilentEye) produces exactly this pattern. Thresholds provisional."
+signals = ["audio:lsb-plane"]
+
+[[rule]]
+id = "FM-144"
+severity = "medium"
+title = "Filler that is not empty"
+description = "Padding that the format says is empty (FLAC PADDING, ID3v2 padding, RIFF JUNK/PAD/FLLR, AIFF FLLR, OpusTags padding) holds more than 64 bytes of varied data, as packed or encrypted data has. Encoders and tag editors write zeros there; players skip it, so it is a place to hide a payload."
+references = ["https://www.rfc-editor.org/rfc/rfc9639.html#section-8.3", "https://www.rfc-editor.org/rfc/rfc7845.html#section-5.2"]
+signals = ["audio:filler-data"]
+
+[[rule]]
+id = "FM-145"
+severity = "low"
+title = "Unknown data blocks in an audio file"
+description = "The file holds chunks, metadata blocks or tag frames that no known tool writes: a RIFF or AIFF chunk not on the allow-list of recorders, DAWs and broadcast tools, an unregistered FLAC APPLICATION id or reserved block type, an unknown ID3v2 frame, a large PRIV frame of an unknown owner, a large APEv2 binary item. Players skip them, so they can carry anything. The detail names them."
+signals = ["audio:unknown-block"]
+
+[[rule]]
+id = "FM-146"
+severity = "medium"
+title = "Second stream or second audio block"
+description = "A WAV or AIFF file has a second format or sample-data chunk, or bytes inside its container that belong to no chunk; or an Ogg file carries two audio streams (or an audio stream and one of unknown kind) at the same time. Players use the first and ignore the rest, so the second can hold other content."
+references = ["https://www.rfc-editor.org/rfc/rfc3533.html"]
+signals = ["audio:extra-stream"]
+
+[[rule]]
+id = "FM-147"
+severity = "medium"
+title = "Data between audio frames"
+description = "More than 1 KiB of bytes sit between the frames of an MP3, AAC or FLAC stream or between Ogg pages, or such a gap starts like a file (archive, program, document, picture). Decoders resynchronise and skip it. Damaged downloads leave short gaps; a file or a large block between frames was put there."
+signals = ["audio:frame-gap"]
+
+[[rule]]
+id = "FM-148"
+severity = "medium"
+title = "MP3 header bits used as a channel"
+description = "The private, copyright or original bit of the MP3 frame headers changes more than twice in one stream, or frames use the reserved emphasis value. Encoders set these bits once for a whole file; tools such as tamp3r hide a message in them, one bit per frame."
+references = ["https://github.com/philronan/tamp3r"]
+signals = ["audio:mp3-header-bits"]
+
+[[rule]]
+id = "FM-153"
+severity = "low"
+title = "Filler with a few bytes in it"
+description = "Padding that the format says is empty holds a few non-zero bytes or a simple pattern. Some old tag editors leave such bytes; it can also hold a short hidden message."
+signals = ["audio:filler-bytes"]
+
+[[rule]]
+id = "FM-154"
+severity = "info"
+title = "Chained Ogg streams"
+description = "The Ogg file is several streams one after the other, as recordings of internet radio are. Context only: each part has its own tags and settings."
+signals = ["audio:chained"]

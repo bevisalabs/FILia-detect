@@ -1,4 +1,4 @@
-# filia-media: anomalies in photo and video files, archives and PDFs.
+# filia-media: anomalies in photo, video and audio files, archives and PDFs.
 #
 # This folder is one ruleset: this file names it, every other *.toml file in
 # the folder holds the rules of one category. FILia bundles this ruleset at
@@ -11,8 +11,8 @@
 
 [ruleset]
 name = "filia-media"
-version = "2026.12.3"
-description = "Disguised formats, appended payloads, broken structures and code in metadata of photos and videos; archives and the files inside them; active content in PDFs"
+version = "2026.12.4"
+description = "Disguised formats, appended payloads, broken structures and code in metadata of photos, videos and audio files; hidden data in audio; archives and the files inside them; active content in PDFs"
 id_prefix = "FM"
 # the oldest FILia that knows every signal, region and type these rules use
-min_filia = "0.1.5"
+min_filia = "0.2.0"

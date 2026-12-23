@@ -17,6 +17,21 @@
   zero or 0xFF bytes after an image or video, but which was missing from the list. No rule uses
   it; it is listed so `filia features` has a fixed set of columns.
 
+## filia-media 2026.12.4
+
+- New category `audio` (FM-140…159), needs FILia 0.2.0 with the static audio checks (owner
+  decisions of 23 Dec 2026: audio is checked by default; the raw bytes of WAV/AIFF samples may be
+  counted on the host). FM-140 (high): Base64 text in place of WAV/AIFF samples. FM-141 (medium):
+  DeepSound header. FM-142 (low): noise-like sample data. FM-143 (medium): only the lowest bit
+  carries content. FM-144 (medium) and FM-153 (low): filler that is not empty. FM-145 (low):
+  unknown chunks, blocks or frames. FM-146 (medium): second stream or data chunk. FM-147
+  (medium): data between audio frames or Ogg pages. FM-148 (medium): MP3 header bits used as a
+  channel. FM-154 (info): chained Ogg streams. FM-149…152 are reserved for the next slice. The
+  thresholds of FM-140, FM-142 and FM-143 are provisional until measured on a clean corpus.
+- FM-013 also fires on `trailing:audio`; FM-090 also on `audio:bad-config`.
+- Vocabulary: signals `trailing:audio`, `audio:*` (12); types `wav`, `rf64`, `aiff`, `flac`,
+  `ogg`, `mp3`, `adts`, `m4a`, `amr`, `caf`, `ape`, `au`, `asf`. `min_filia` 0.2.0.
+
 ## filia-media 2026.12.3
 
 - New category `bitstream` (FM-090…092), needs FILia 0.1.5 with the bitstream checks: FILia now

@@ -3,7 +3,7 @@
 # The coded image and video data itself, beyond the containers around it: coding tables,
 # Huffman and deflate streams, parameter sets. Encoders never write broken or padded
 # coded data, so it is either damage or hand-made input for a decoder.
-# Signals: jpeg:*, png:bad-header, png:bad-filter, png:idat-*, video:bad-parameter-set.
+# Signals: jpeg:*, png:bad-header, png:bad-filter, png:idat-*, video:bad-parameter-set, audio:bad-config.
 #
 # Rule ids in this file: FM-090 … FM-099. Format: docs/FORMAT.md.
 # Every rule needs at least one test case in tests/media/bitstream.toml.
@@ -17,9 +17,9 @@ ids = "FM-090..FM-099"
 id = "FM-090"
 severity = "medium"
 title = "Coding tables no encoder writes"
-description = "A JPEG quantization or Huffman table, a PNG header or an H.264/HEVC parameter set holds values outside what the format allows. Decoders trust these tables to size their buffers and look-up tables, so out-of-range values are how decoder bugs are triggered."
+description = "A JPEG quantization or Huffman table, a PNG header, an H.264/HEVC parameter set or an audio format header (WAV fmt, FLAC STREAMINFO, OpusHead, MPEG audio frame header) holds values outside what the format allows. Decoders trust these tables to size their buffers and look-up tables, so out-of-range values are how decoder bugs are triggered."
 references = ["CVE-2023-4863", "CVE-2022-22675"]
-signals = ["jpeg:bad-table", "png:bad-header", "video:bad-parameter-set"]
+signals = ["jpeg:bad-table", "png:bad-header", "video:bad-parameter-set", "audio:bad-config"]
 
 [[rule]]
 id = "FM-091"
