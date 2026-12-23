@@ -27,6 +27,12 @@ Do not start a separate architecture, test plan or to-do list here. Here: the ru
    raised `min_filia`.
 6. **Scope:** media plus PDF and their containers, and file names. No Office rules; audio waits.
 7. **Licence:** AGPL-3.0-or-later; outside contributions need [CLA.md](CLA.md).
+8. **Licences never block testing or integrating** (owner, 23 Dec 2026; FILia AGENTS rule 11).
+   Any third-party rule set, tool or data may be tested and integrated through the user's bundle,
+   whatever its licence; record the licence, and list one that is a problem for a hosted or paid
+   service in FILia's
+   [docs/HOSTED-SERVICE-LICENCES.md](https://github.com/bevisalabs/FILia/blob/dev/docs/HOSTED-SERVICE-LICENCES.md).
+   Rule 2 (no third-party rule text in this repository) stays.
 
 ## Check
 
