@@ -33,6 +33,10 @@ Do not start a separate architecture, test plan or to-do list here. Here: the ru
    service in FILia's
    [docs/HOSTED-SERVICE-LICENCES.md](https://github.com/bevisalabs/FILia/blob/dev/docs/HOSTED-SERVICE-LICENCES.md).
    Rule 2 (no third-party rule text in this repository) stays.
+9. **No Windows tools in the toolchain** (owner, 23 Dec 2026; FILia AGENTS rule 12), not even
+   under Wine: test cases, samples and checks here are made and run with our own code and Linux
+   tools only. A future Windows guest in FILia's sandbox is an analysis target, not a toolchain
+   tool, and needs its own owner decision.
 
 ## Check
 
