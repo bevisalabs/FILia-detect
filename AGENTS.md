@@ -25,7 +25,8 @@ Do not start a separate architecture, test plan or to-do list here. Here: the ru
 5. **Only the vocabulary.** A rule may use only signals, regions and types listed in
    `schema/vocabulary.toml`. A new one needs the FILia code first, an entry with `since`, and a
    raised `min_filia`.
-6. **Scope:** media plus PDF and their containers, and file names. No Office rules; audio waits.
+6. **Scope:** media (photos, videos and, since FILia 0.2, audio: owner, 23 Dec 2026) plus PDF
+   and their containers, and file names. No Office rules.
 7. **Licence:** AGPL-3.0-or-later; outside contributions need [CLA.md](CLA.md).
 8. **Licences never block testing or integrating** (owner, 23 Dec 2026; FILia AGENTS rule 11).
    Any third-party rule set, tool or data may be tested and integrated through the user's bundle,

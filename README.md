@@ -37,7 +37,7 @@ anomaly is not proof of an attack.
 | Category | Ids | Looks for |
 |---|---|---|
 | disguised | FM-001…009 | DjVu, SVG/MVG, PDF/JBIG2, programs, scripts or archives with a photo or video extension; photo formats with the wrong extension |
-| appended | FM-010…019 | programs, scripts, archives or unknown data after the end of the image or video |
+| appended | FM-010…019 | programs, scripts, archives or unknown data after the end of the image, video or audio |
 | structure | FM-020…029 | lengths beyond the data, nesting too deep, wrong checksums, cut-off files |
 | embedded | FM-030…039 | programs or archives inside metadata |
 | code | FM-040…049 | shell commands, Perl/system calls, PHP, script and JSON in metadata, appended data or disguised files |
@@ -45,7 +45,8 @@ anomaly is not proof of an attack.
 | containers | FM-060…069 | every archive or compressed file (opened, the files inside checked too), encrypted members, decompression bombs, paths that leave the target folder, damaged or unsupported archives, nesting too deep |
 | pdf | FM-070…079 | JavaScript, launch, submit and import actions, attached files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions, encryption, broken structure |
 | yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia models` matched |
-| bitstream | FM-090…099 | JPEG and PNG coding tables and H.264/HEVC parameter sets no encoder writes, image data that does not decode, data hidden inside the coded image data (acropalypse) |
+| bitstream | FM-090…099 | JPEG and PNG coding tables, H.264/HEVC parameter sets and audio format headers no encoder writes, image data that does not decode, data hidden inside the coded image data (acropalypse) |
+| audio | FM-140…159 | text or noise written as WAV/AIFF samples, DeepSound headers, only-LSB content, filler that is not empty, unknown chunks and frames, second streams, data between MP3/AAC/FLAC frames or Ogg pages, MP3 header bits used as a channel, chained Ogg (thresholds of FM-140/142/143 provisional) |
 
 ## filia-names at a glance
 

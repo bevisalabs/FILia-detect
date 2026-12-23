@@ -108,6 +108,11 @@ since = "0.1.2"
 description = "after the end of the image or video follows video data that is not a recognised motion photo"
 
 [[signal]]
+id = "trailing:audio"
+since = "0.2.0"
+description = "after the end of the file's format follows an audio file (WAV, MP3, FLAC, Ogg, …)"
+
+[[signal]]
 id = "trailing:text"
 since = "0.1.2"
 description = "after the end of the image or video follows plain text"
@@ -427,6 +432,66 @@ since = "0.1.5"
 description = "an H.264 or HEVC decoder configuration (avcC, hvcC) or the sequence and picture parameter sets inside it do not parse, or hold values the standard does not allow"
 
 [[signal]]
+id = "audio:data-base64"
+since = "0.2.0"
+description = "the sample data of an uncompressed WAV or AIFF file (at least 4 KiB) is at least 99.9 % Base64 characters: text stored where samples belong"
+
+[[signal]]
+id = "audio:deepsound"
+since = "0.2.0"
+description = "the sample data of a WAV or AIFF file holds DeepSound's header (DSCF, a valid mode and encryption flag in the low nibbles of every second byte)"
+
+[[signal]]
+id = "audio:data-noise"
+since = "0.2.0"
+description = "the most significant bytes of the 16- to 32-bit samples of a WAV or AIFF file (at least 1 MiB) have an entropy of at least 7.98 bits per byte, as encrypted data has (provisional threshold)"
+
+[[signal]]
+id = "audio:lsb-plane"
+since = "0.2.0"
+description = "only the lowest bit of the PCM samples carries content: in 24/32-bit PCM bits 1-7 of the low byte are zero in at least 99.9 % of the samples while bit 0 is set in 20-80 %, or a run of at least 1 s holds only the values 0 and +1 (provisional thresholds)"
+
+[[signal]]
+id = "audio:filler-data"
+since = "0.2.0"
+description = "filler that must be empty (FLAC PADDING, ID3v2 padding, RIFF JUNK/PAD/FLLR, AIFF FLLR, OpusTags padding) holds more than 64 bytes with an entropy above 6 bits per byte"
+
+[[signal]]
+id = "audio:filler-bytes"
+since = "0.2.0"
+description = "filler that must be empty holds a few non-zero bytes or low-entropy content"
+
+[[signal]]
+id = "audio:unknown-block"
+since = "0.2.0"
+description = "an audio file holds blocks no known tool writes: a RIFF/AIFF chunk not on the allow-list, an unregistered FLAC APPLICATION id or reserved block type, an unknown ID3v2 frame, a large PRIV frame of an unknown owner, a large APEv2 binary item"
+
+[[signal]]
+id = "audio:extra-stream"
+since = "0.2.0"
+description = "a second format or data chunk (WAV, AIFF), bytes inside the RIFF/FORM container that belong to no chunk, or an Ogg file with two audio streams (or an audio stream and one of unknown kind) at the same time"
+
+[[signal]]
+id = "audio:chained"
+since = "0.2.0"
+description = "an Ogg file of several streams chained one after the other (as internet radio recordings are)"
+
+[[signal]]
+id = "audio:frame-gap"
+since = "0.2.0"
+description = "more than 1 KiB of non-zero bytes between the frames of an MP3, AAC or FLAC stream or between Ogg pages, or any such gap that starts like a file"
+
+[[signal]]
+id = "audio:mp3-header-bits"
+since = "0.2.0"
+description = "the private, copyright or original bit of MPEG audio frame headers changes more than twice in one stream, or frames use the reserved emphasis value"
+
+[[signal]]
+id = "audio:bad-config"
+since = "0.2.0"
+description = "an audio format header holds values no encoder writes: WAV fmt block size, byte rate or channel count that do not agree, an AIFF COMM out of range, a FLAC STREAMINFO not first or with impossible block sizes, an OpusHead version or mapping no encoder writes, an MPEG audio header with a reserved bitrate or sample rate, RF64 without ds64"
+
+[[signal]]
 id = "yara:match"
 since = "0.1.5"
 description = "a rule of a YARA rule set the user installed with `filia models` matched (FILia built with the yara feature); the detail names the rule and the set"
@@ -542,6 +607,71 @@ description = "Matroska/WebM"
 id = "mpeg"
 since = "0.1.2"
 description = "MPEG program/transport stream"
+
+[[type]]
+id = "wav"
+since = "0.2.0"
+description = "WAV audio (RIFF/WAVE)"
+
+[[type]]
+id = "rf64"
+since = "0.2.0"
+description = "RF64 or BW64 audio (WAV with 64-bit sizes)"
+
+[[type]]
+id = "aiff"
+since = "0.2.0"
+description = "AIFF or AIFC audio"
+
+[[type]]
+id = "flac"
+since = "0.2.0"
+description = "FLAC audio (also behind an ID3 tag)"
+
+[[type]]
+id = "ogg"
+since = "0.2.0"
+description = "Ogg container (Opus, Vorbis, FLAC, Speex, Theora)"
+
+[[type]]
+id = "mp3"
+since = "0.2.0"
+description = "MPEG audio (MP3, MP2): an ID3v2 tag or a chain of frame headers"
+
+[[type]]
+id = "adts"
+since = "0.2.0"
+description = "AAC in ADTS frames (.aac)"
+
+[[type]]
+id = "m4a"
+since = "0.2.0"
+description = "MPEG-4 audio (ftyp brand M4A, M4B or M4P)"
+
+[[type]]
+id = "amr"
+since = "0.2.0"
+description = "AMR speech (#!AMR); type only, not walked"
+
+[[type]]
+id = "caf"
+since = "0.2.0"
+description = "Apple Core Audio Format; type only, not walked"
+
+[[type]]
+id = "ape"
+since = "0.2.0"
+description = "Monkey's Audio; type only, not walked"
+
+[[type]]
+id = "au"
+since = "0.2.0"
+description = "Sun/NeXT audio (.snd); type only, not walked"
+
+[[type]]
+id = "asf"
+since = "0.2.0"
+description = "ASF (WMA, WMV); type only, not walked"
 
 [[type]]
 id = "djvu"

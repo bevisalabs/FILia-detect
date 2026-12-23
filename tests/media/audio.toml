@@ -1,0 +1,79 @@
+# Test cases for rulesets/media/audio.toml. Format: docs/FORMAT.md.
+# FILia's own tests (crates/filia-inspect/tests/audio.rs) build real files for every rule.
+ruleset = "filia-media"
+
+[[case]]
+rule = "FM-140"
+fires = true
+signals = ["audio:data-base64"]
+note = "TeamPCP-style WAV: the data chunk is Base64 text of an XOR-ed program"
+
+[[case]]
+rule = "FM-140"
+fires = false
+signals = ["audio:data-noise"]
+
+[[case]]
+rule = "FM-141"
+fires = true
+signals = ["audio:deepsound"]
+note = "DSCF header, quality normal, encrypted"
+
+[[case]]
+rule = "FM-142"
+fires = true
+signals = ["audio:data-noise"]
+
+[[case]]
+rule = "FM-143"
+fires = true
+signals = ["audio:lsb-plane"]
+note = "16-bit audio padded to 24 bits with a message in bit 0"
+
+[[case]]
+rule = "FM-144"
+fires = true
+signals = ["audio:filler-data"]
+note = "a ZIP in FLAC PADDING"
+
+[[case]]
+rule = "FM-144"
+fires = false
+signals = ["audio:filler-bytes"]
+
+[[case]]
+rule = "FM-145"
+fires = true
+signals = ["audio:unknown-block"]
+
+[[case]]
+rule = "FM-146"
+fires = true
+signals = ["audio:extra-stream"]
+note = "WAV with two data chunks"
+
+[[case]]
+rule = "FM-147"
+fires = true
+signals = ["audio:frame-gap"]
+note = "a ZIP between MP3 frames"
+
+[[case]]
+rule = "FM-148"
+fires = true
+signals = ["audio:mp3-header-bits"]
+
+[[case]]
+rule = "FM-153"
+fires = true
+signals = ["audio:filler-bytes"]
+
+[[case]]
+rule = "FM-154"
+fires = true
+signals = ["audio:chained"]
+
+[[case]]
+rule = "FM-154"
+fires = false
+signals = ["audio:extra-stream"]

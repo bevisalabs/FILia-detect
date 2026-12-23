@@ -56,3 +56,9 @@ rule = "FM-091"
 fires = false
 signals = ["crc"]
 note = "a wrong chunk checksum alone is FM-022"
+
+[[case]]
+rule = "FM-090"
+fires = true
+signals = ["audio:bad-config"]
+note = "a WAV fmt chunk whose block size does not match its channels and bits"
