@@ -15,13 +15,14 @@ Do not start a separate architecture, test plan or to-do list here. Here: the ru
 1. **Offline.** Rules are compiled into FILia. Never add anything that makes FILia fetch rules,
    lists or updates at runtime.
 2. **No third-party rule text.** Do not copy YARA, Sigma or other projects' rules here.
-   Third-party rule sets reach FILia only through the user-run `filia models bundle/install`;
+   Third-party rule sets reach FILia only through the user-run `filia bundle prepare/install`;
    FM-080 reports their matches.
 3. **"Not inspected" is at least medium.** A rule for a state where FILia could not look inside
    (unopened or encrypted archive, RAR, PDF not fully parsed, guard stop, sandbox not run) is
    never info or low. Every archive or compressed file keeps its own container warning (FM-060).
 4. **Ids are permanent.** Never reuse or renumber an id. Use the next free id in the category's
-   range. FM-100…119 are reserved for the sandbox (a Linux-only feature of FILia).
+   range. FM-100…119 are reserved for the sandbox (a Linux-only feature of FILia):
+   FILia's code defines them (FM-100…118 in use, see the README), not the rule files here.
 5. **Only the vocabulary.** A rule may use only signals, regions and types listed in
    `schema/vocabulary.toml`. A new one needs the FILia code first, an entry with `since`, and a
    raised `min_filia`.
