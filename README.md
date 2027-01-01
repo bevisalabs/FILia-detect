@@ -44,9 +44,10 @@ anomaly is not proof of an attack.
 | filenames | FM-050…059 | shell characters in file names |
 | containers | FM-060…069 | every archive or compressed file (opened, the files inside checked too), encrypted members, decompression bombs, paths that leave the target folder, damaged or unsupported archives, nesting too deep |
 | pdf | FM-070…079 | JavaScript, launch, submit and import actions, attached files, Flash and XFA forms, keywords hidden with `#xx` escapes, automatic actions, encryption, broken structure |
-| yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia models` matched |
+| yara | FM-080…089 | a rule of a YARA rule set the user installed with `filia bundle install` matched |
 | bitstream | FM-090…099 | JPEG and PNG coding tables, H.264/HEVC parameter sets and audio format headers no encoder writes, image data that does not decode, data hidden inside the coded image data (acropalypse) |
 | audio | FM-140…159 | text or noise written as WAV/AIFF samples, DeepSound headers, only-LSB content, filler that is not empty, unknown chunks and frames, second streams, data between MP3/AAC/FLAC frames or Ogg pages, MP3 header bits used as a channel, chained Ogg (thresholds of FM-140/142/143 provisional) |
+| sandbox | FM-100…119 | **defined in FILia's code** (`crates/filia-sandbox`, Linux only), listed here so the range stays theirs: FM-100…114 what opening a file did in the sandbox (home folder or files outside the target changed, links out, other programs, network, crashes, limits, not checked, notes, escape-only system calls, guest kernel faults, sensitive reads, behaviour harmless files never show, the phone's deviations); FM-115 an invisible watermark found (info), FM-116 statistical traces typical of steganography from an opt-in model (experimental, at most low), FM-117 hidden data in the decoded audio of a file or a video's audio stream (DeepSound payload, LSB, echo), FM-118 a tracking signal in the audio (near-ultrasonic beacons, infrasound; privacy); FM-119 free |
 
 ## filia-names at a glance
 
